@@ -98,7 +98,7 @@
 <body>
 <header class="header-tetap">
     <div class="container header-dalam">
-        <a href="index.html" class="logo-web">
+        <a href="/" class="logo-web">
             <img src="logo.png" alt="MC Addon Share">
             <span>MC Addon Share</span>
         </a>
@@ -147,10 +147,10 @@
 </main>
 
 <nav class="navigasi-bawah" aria-label="Navigasi utama">
-    <a href="index.html" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
-    <a href="index.html#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
-    <a href="index.html#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
-    <a href="profil.html" class="nav-item aktif" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
+    <a href="/" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
+    <a href="/#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
+    <a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
+    <a href="/profil" class="nav-item aktif" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
 </nav>
 
 <script type="module">
@@ -178,7 +178,7 @@ function linkNotifikasiAman(value) {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return '';
     const path = url.pathname.replace(/^\/+/, '');
-    const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+    const halamanDikenal = ['detail.html', 'index.html', 'profil.html', 'game.html', 'admin.html', 'owner.html', 'profil', 'game', 'admin', 'owner'].includes(path);
     const slugAman = /^[a-z0-9_-]{1,80}$/i.test(path);
     if (!halamanDikenal && !slugAman) return '';
     return `/${path}${url.search}${url.hash}`;
@@ -485,11 +485,11 @@ async function tampilProfil(user, role) {
       <div class="profil-notifikasi-list">${htmlNotifikasi}</div>
       ${belumDibaca ? `<button id="tandai-notifikasi" type="button" class="tombol-sekunder profil-notifikasi-read"><i class="fa fa-check"></i> Tandai semua sudah dibaca</button>` : ""}
     </div>
-    <a href="index.html?disukai=1#wadah-addon" class="tombol-sekunder profil-disukai-link"><i class="fa fa-thumbs-up"></i> Lihat addon disukai</a>
-    ${role === "admin" ? `<a href="admin.html" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>` : ""}
+    <a href="/?disukai=1#wadah-addon" class="tombol-sekunder profil-disukai-link"><i class="fa fa-thumbs-up"></i> Lihat addon disukai</a>
+    ${role === "admin" ? `<a href="/admin" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>` : ""}
     ${role === "owner" ? `
-      <a href="admin.html" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>
-      <a href="owner.html" class="tombol-utama tombol-akun tombol-owner"><i class="fa fa-star"></i> Panel Owner</a>
+      <a href="/admin" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>
+      <a href="/owner" class="tombol-utama tombol-akun tombol-owner"><i class="fa fa-star"></i> Panel Owner</a>
     ` : ""}
     <button id="logout" class="tombol-logout" type="button"><i class="fa fa-sign-out"></i> Logout</button>
   `;

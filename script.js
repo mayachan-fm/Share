@@ -57,7 +57,7 @@ function tampilkanKartuLogin() {
             <div class="profil-avatar"><i class="fa fa-user"></i></div>
             <h3>Login diperlukan</h3>
             <p>Silakan login atau daftar terlebih dahulu untuk menggunakan Like.</p>
-            <a href="profil.html" class="tombol-utama tombol-login-lanjut">Login / Daftar</a>
+            <a href="/profil" class="tombol-utama tombol-login-lanjut">Login / Daftar</a>
         </div>`;
     document.body.appendChild(overlay);
     overlay.querySelector(".login-tutup").addEventListener("click", () => overlay.remove());
@@ -191,7 +191,7 @@ function tampilkanAddonDisukaiDariUrl() {
     const judul = document.querySelector(".daftar-addon .judul-bagian");
     if (judul) judul.innerHTML = "👍 Addon Disukai";
     if (!penggunaLogin) {
-        wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-user"></i><p>Login diperlukan</p><span>Silakan login untuk melihat addon yang kamu sukai.</span><br><a href="profil.html" class="tombol-utama tombol-login-lanjut">Login / Daftar</a></div>`;
+        wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-user"></i><p>Login diperlukan</p><span>Silakan login untuk melihat addon yang kamu sukai.</span><br><a href="/profil" class="tombol-utama tombol-login-lanjut">Login / Daftar</a></div>`;
     } else {
         tampilkanDaftar(hasil);
     }
@@ -561,7 +561,7 @@ function aturNavigasiBawah() {
                     input.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     setTimeout(() => input.focus(), 350);
                 } else {
-                    window.location.href = 'index.html#kotak-cari';
+                    window.location.href = '/#kotak-cari';
                 }
             }
             if (nav === 'disukai') {
@@ -663,7 +663,7 @@ function linkNotifikasiAman(value) {
         const url = new URL(raw, window.location.origin);
         if (url.origin !== window.location.origin) return '';
         const path = url.pathname.replace(/^\/+/, '');
-        const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+        const halamanDikenal = ['detail.html', 'index.html', 'profil.html', 'game.html', 'admin.html', 'owner.html', 'profil', 'game', 'admin', 'owner'].includes(path);
         const slugAman = /^[a-z0-9_-]{1,80}$/i.test(path);
         if (!halamanDikenal && !slugAman) return '';
         return `/${path}${url.search}${url.hash}`;
@@ -704,7 +704,7 @@ function buatPanelNotifikasi() {
             <span class="panel-notifikasi-count"></span>
         </div>
         <div class="panel-notifikasi-list"></div>
-        <div class="panel-notifikasi-footer"><a href="profil.html">Lihat semua di Profil</a></div>`;
+        <div class="panel-notifikasi-footer"><a href="/profil">Lihat semua di Profil</a></div>`;
     document.body.appendChild(panelNotifikasiEl);
     // Tutup saat klik di luar panel / lonceng.
     document.addEventListener('click', (e) => {

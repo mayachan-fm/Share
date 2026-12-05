@@ -184,7 +184,7 @@
 </head>
 <body>
 <header class="header-tetap"><div class="container header-dalam">
-<a href="index.html" class="logo-web"><img src="logo.png" alt="MC Addon Share"><span>MC Addon Share</span></a>
+<a href="/" class="logo-web"><img src="logo.png" alt="MC Addon Share"><span>MC Addon Share</span></a>
 </div></header>
 <main class="konten-utama"><section class="halaman-detail"><div class="container"><div class="kartu-detail">
 <div class="detail-isi profil-halaman" id="admin-app"><p>Memeriksa akses...</p></div>
@@ -310,11 +310,11 @@ function buatKunciUnik(base, digunakan) {
 }
 
 onAuthStateChanged(auth, async user => {
-  if (!user) { location.href = "profil.html"; return; }
+  if (!user) { location.href = "/profil"; return; }
 
   const role = await ambilRole(user);
   if (role !== "admin" && role !== "owner") {
-    el.innerHTML = `<h2>Akses ditolak</h2><p class="detail-deskripsi">Halaman ini hanya untuk Admin atau Owner.</p><a class="tombol-utama tombol-akun" href="profil.html">Kembali ke Profil</a>`;
+    el.innerHTML = `<h2>Akses ditolak</h2><p class="detail-deskripsi">Halaman ini hanya untuk Admin atau Owner.</p><a class="tombol-utama tombol-akun" href="/profil">Kembali ke Profil</a>`;
     return;
   }
 
@@ -405,7 +405,7 @@ onAuthStateChanged(auth, async user => {
       </section>
     </div>
 
-    <a class="tombol-sekunder tombol-kembali-admin" href="profil.html"><i class="fa fa-arrow-left"></i> Kembali ke Profil</a>
+    <a class="tombol-sekunder tombol-kembali-admin" href="/profil"><i class="fa fa-arrow-left"></i> Kembali ke Profil</a>
   `;
 
   const nama = document.getElementById("nama-addon");

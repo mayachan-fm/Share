@@ -58,7 +58,7 @@ function actualizarAksesKomentar() {
                 <i class="fa fa-lock"></i>
                 <strong>Login diperlukan</strong>
                 <p>Silakan login atau daftar terlebih dahulu untuk menulis komentar.</p>
-                <a href="profil.html" class="tombol-utama">Login / Daftar</a>
+                <a href="/profil" class="tombol-utama">Login / Daftar</a>
             </div>`;
     }
 }
@@ -683,7 +683,7 @@ function tampilkanKartuLoginKomentar() {
             <i class="fa fa-lock"></i>
             <strong>Login diperlukan</strong>
             <p>Silakan login atau daftar terlebih dahulu untuk membalas komentar.</p>
-            <a href="profil.html" class="tombol-utama">Login / Daftar</a>
+            <a href="/profil" class="tombol-utama">Login / Daftar</a>
         </div>`;
 }
 function formatWaktuKomentar(timestamp) {

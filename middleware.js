@@ -7,6 +7,8 @@
 
 const UA_CRAWLER = /facebookexternalhit|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|redditbot|Googlebot|BingPreview|Applebot/i;
 const SLUG_PATTERN = /^[a-z0-9_-]{1,80}$/i;
+// Halaman statis bersih: jangan diperlakukan sebagai slug addon oleh crawler.
+const HALAMAN_STATIS = new Set(['profil', 'game', 'admin', 'owner', 'index', 'detail']);
 
 export default function middleware(req) {
   const ua = req.headers.get('user-agent') || '';
@@ -17,6 +19,7 @@ export default function middleware(req) {
   if (!slug) {
     // URL bersih: /maximum_security → ambil segmen terakhir pathname.
     const seg = url.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '';
+    if (HALAMAN_STATIS.has(seg)) return; // /profil dll → lewat ke file statis, bukan OG addon
     if (SLUG_PATTERN.test(seg)) slug = seg;
   }
   if (!slug) return;

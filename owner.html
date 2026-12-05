@@ -199,16 +199,16 @@
 </head>
 <body>
 <header class="header-tetap"><div class="container header-dalam">
-<a href="index.html" class="logo-web"><img src="logo.png" alt="MC Addon Share"><span>MC Addon Share</span></a>
+<a href="/" class="logo-web"><img src="logo.png" alt="MC Addon Share"><span>MC Addon Share</span></a>
 </div></header>
 <main class="konten-utama"><section class="halaman-detail"><div class="container"><div class="kartu-detail owner-panel-shell">
 <div class="detail-isi profil-halaman" id="owner-app"><p>Memeriksa akses...</p></div>
 </div></div></section></main>
 <nav class="navigasi-bawah" aria-label="Navigasi utama">
-<a href="index.html" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
-<a href="index.html#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
-<a href="index.html#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
-<a href="profil.html" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
+<a href="/" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
+<a href="/#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
+<a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
+<a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
 </nav>
 <script type="module">
 import {auth, db, onAuthStateChanged, ambilRole} from "./auth.js";
@@ -671,11 +671,11 @@ async function muatRiwayatPengumuman() {
   }
 }
 onAuthStateChanged(auth, async user => {
-  if (!user) { location.href = "profil.html"; return; }
+  if (!user) { location.href = "/profil"; return; }
 
   const role = await ambilRole(user);
   if (role !== "owner") {
-    el.innerHTML = `<h2>Akses ditolak</h2><p class="detail-deskripsi">Halaman ini hanya untuk Owner.</p><a class="tombol-utama tombol-akun" href="profil.html">Kembali ke Profil</a>`;
+    el.innerHTML = `<h2>Akses ditolak</h2><p class="detail-deskripsi">Halaman ini hanya untuk Owner.</p><a class="tombol-utama tombol-akun" href="/profil">Kembali ke Profil</a>`;
     return;
   }
 
@@ -826,7 +826,7 @@ onAuthStateChanged(auth, async user => {
     </section>
 
     <div class="catatan-staf"><i class="fa fa-lock"></i> Perubahan role dilakukan melalui server dan tidak bergantung pada izin tulis Firebase dari browser.</div>
-    <a class="tombol-sekunder tombol-kembali-admin" href="profil.html"><i class="fa fa-arrow-left"></i> Kembali ke Profil</a>
+    <a class="tombol-sekunder tombol-kembali-admin" href="/profil"><i class="fa fa-arrow-left"></i> Kembali ke Profil</a>
   `;
 
   document.getElementById("form-tambah-admin").addEventListener("submit", async event => {

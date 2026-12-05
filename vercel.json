@@ -5,6 +5,22 @@
       "destination": "/api/catalog?mode=sitemap"
     },
     {
+      "source": "/profil",
+      "destination": "/profil.html"
+    },
+    {
+      "source": "/game",
+      "destination": "/game.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/owner",
+      "destination": "/owner.html"
+    },
+    {
       "source": "/:slug([a-z0-9_-]+)",
       "destination": "/detail.html?slug=:slug"
     }
