@@ -7,7 +7,7 @@ function safeInternalNotificationLink(value) {
     const url = new URL(raw, 'https://mc-share-internal.invalid/');
     if (url.origin !== 'https://mc-share-internal.invalid') return '';
     const path = url.pathname.replace(/^\/+/, '');
-    const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+    const halamanDikenal = ['detail.html', 'index.html', 'profil.html', 'game.html', 'admin.html', 'owner.html', 'profil', 'game', 'admin', 'owner'].includes(path);
     const slugAman = /^[a-z0-9_-]{1,80}$/.test(path);
     if (!halamanDikenal && !slugAman) return '';
     return `/${path}${url.search}${url.hash}`;
