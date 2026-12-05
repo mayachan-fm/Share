@@ -27,7 +27,7 @@ function potongTeks(value, maks) {
 function renderOgHtml(req, data) {
   const slug = String(req.query?.slug || '').trim();
   const host = req.headers.host || 'mc-share.vercel.app';
-  const urlDetail = `https://${host}/detail.html?slug=${encodeURIComponent(slug)}`;
+  const urlDetail = slug ? `https://${host}/${encodeURIComponent(slug)}` : `https://${host}/`;
   const item = slug && data && typeof data === 'object' ? data[slug] : null;
   const nama = item ? String(item['nama file'] || 'Addon') : 'Kumpulan Addon Minecraft';
   const deskripsi = item
@@ -70,7 +70,7 @@ function renderSitemapXml(req, data) {
   if (data && typeof data === 'object') {
     for (const slug of Object.keys(data)) {
       if (!slug) continue;
-      urls.push(`${base}/detail.html?slug=${encodeURIComponent(slug)}`);
+      urls.push(`${base}/${encodeURIComponent(slug)}`);
     }
   }
   const body = urls.map(u => `  <url><loc>${escapeHtml(u)}</loc></url>`).join('\n');

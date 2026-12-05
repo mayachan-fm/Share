@@ -7,8 +7,10 @@ function safeInternalNotificationLink(value) {
     const url = new URL(raw, 'https://mc-share-internal.invalid/');
     if (url.origin !== 'https://mc-share-internal.invalid') return '';
     const path = url.pathname.replace(/^\/+/, '');
-    if (!['detail.html', 'index.html', 'profil.html'].includes(path)) return '';
-    return `${path}${url.search}${url.hash}`;
+    const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+    const slugAman = /^[a-z0-9_-]{1,80}$/.test(path);
+    if (!halamanDikenal && !slugAman) return '';
+    return `/${path}${url.search}${url.hash}`;
   } catch (_) {
     return '';
   }
@@ -87,7 +89,7 @@ module.exports = async (req, res) => {
       const cuplikan = isiBalasan.length > 80 ? isiBalasan.slice(0, 80) + '…' : isiBalasan;
       const konteksAddon = namaAddon ? ` di addon “${namaAddon}”` : '';
       const pesan = clean(`${namaPengirim} membalas komentarmu${konteksAddon}: “${cuplikan}”`, 500);
-      const link = `detail.html?slug=${encodeURIComponent(detailSlug)}`;
+      const link = `/${encodeURIComponent(detailSlug)}`;
       const now = Date.now();
       const notifId = `balasan_${replyId}`;
       const notifRef = db.ref(`notifikasi/${targetUid}/${notifId}`);
