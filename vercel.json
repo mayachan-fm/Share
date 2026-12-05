@@ -3,6 +3,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/catalog?mode=sitemap"
+    },
+    {
+      "source": "/:slug([a-z0-9_-]+)",
+      "destination": "/detail.html?slug=:slug"
     }
   ]
 }

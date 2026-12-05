@@ -178,8 +178,10 @@ function linkNotifikasiAman(value) {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return '';
     const path = url.pathname.replace(/^\/+/, '');
-    if (!['detail.html', 'index.html', 'profil.html'].includes(path)) return '';
-    return `${path}${url.search}${url.hash}`;
+    const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+    const slugAman = /^[a-z0-9_-]{1,80}$/i.test(path);
+    if (!halamanDikenal && !slugAman) return '';
+    return `/${path}${url.search}${url.hash}`;
   } catch (_) {
     return '';
   }

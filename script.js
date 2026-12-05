@@ -290,7 +290,7 @@ function tampilkanTopAddon() {
                 </div>
             </div>
         `;
-        kartu.addEventListener('click', () => window.location.href = `detail.html?slug=${item.slug}`);
+        kartu.addEventListener('click', () => window.location.href = `/${encodeURIComponent(item.slug)}`);
         wadah.appendChild(kartu);
     });
     // Tombol panah di ujung Pilihan Addon untuk menampilkan batch berikutnya.
@@ -347,7 +347,7 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
         kartu.className = 'kartu-addon';
         kartu.dataset.kategori = item.kategori || 'lainnya';
         const tipeFile = item['type file'] ? `<span class="tipe-file">${item['type file']}</span>` : '';
-        const linkDetail = `detail.html?slug=${encodeURIComponent(item.slug)}`;
+        const linkDetail = `/${encodeURIComponent(item.slug)}`;
         const sudahDiLike = daftarLike.includes(item.slug);
         const jumlahLike = item['jumlah like'] || 0;
         kartu.innerHTML = `
@@ -365,7 +365,7 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
                         <button class="tombol-like ${sudahDiLike ? 'sudah' : ''}" data-slug="${item.slug}">
                             <i class="fa fa-thumbs-up"></i> <span>${jumlahLike}</span>
                         </button>
-                        <button class="tombol-bagi" data-link="${window.location.origin}${window.location.pathname.replace('index.html','')}${linkDetail}">
+                        <button class="tombol-bagi" data-link="${window.location.origin}/${encodeURIComponent(item.slug)}">
                             <i class="fa fa-link"></i>
                         </button>
                     </div>
@@ -663,8 +663,10 @@ function linkNotifikasiAman(value) {
         const url = new URL(raw, window.location.origin);
         if (url.origin !== window.location.origin) return '';
         const path = url.pathname.replace(/^\/+/, '');
-        if (!['detail.html', 'index.html', 'profil.html'].includes(path)) return '';
-        return `${path}${url.search}${url.hash}`;
+        const halamanDikenal = ['detail.html', 'index.html', 'profil.html'].includes(path);
+        const slugAman = /^[a-z0-9_-]{1,80}$/i.test(path);
+        if (!halamanDikenal && !slugAman) return '';
+        return `/${path}${url.search}${url.hash}`;
     } catch (_) {
         return '';
     }

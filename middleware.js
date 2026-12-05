@@ -1,17 +1,26 @@
-// Middleware Vercel — jalan SEBELUM file statis detail.html disajikan.
-// Tugas: jika crawler (WA/FB/Telegram/dll) buka /detail.html?slug=xxx,
-// rewrite internal ke /api/catalog?mode=og&slug=xxx agar dapat meta OG dinamis.
-// Browser biasa tetap lanjut ke detail.html statis.
+// Middleware Vercel — jalan SEBELUM file statis disajikan.
+// Tugas: jika crawler (WA/FB/Telegram/dll) membuka halaman detail, baik URL
+// lama /detail.html?slug=xxx maupun URL bersih /xxx, rewrite internal ke
+// /api/catalog?mode=og&slug=xxx agar mendapat meta OG dinamis.
+// Browser biasa dilepas ke file statis (detail.html) atau rewrite vercel.json.
 // TANPA import apapun (Web API murni) — aman untuk project tanpa Next.js.
 
 const UA_CRAWLER = /facebookexternalhit|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|redditbot|Googlebot|BingPreview|Applebot/i;
+const SLUG_PATTERN = /^[a-z0-9_-]{1,80}$/i;
 
 export default function middleware(req) {
   const ua = req.headers.get('user-agent') || '';
-  if (!UA_CRAWLER.test(ua)) return; // browser biasa → lanjut ke detail.html statis
+  if (!UA_CRAWLER.test(ua)) return; // browser biasa → lanjut ke file statis / rewrite vercel.json
 
   const url = new URL(req.url);
-  const slug = url.searchParams.get('slug') || '';
+  let slug = url.searchParams.get('slug') || '';
+  if (!slug) {
+    // URL bersih: /maximum_security → ambil segmen terakhir pathname.
+    const seg = url.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '';
+    if (SLUG_PATTERN.test(seg)) slug = seg;
+  }
+  if (!slug) return;
+
   const target = new URL(
     `/api/catalog?mode=og&slug=${encodeURIComponent(slug)}`,
     url.origin
@@ -24,5 +33,5 @@ export default function middleware(req) {
 }
 
 export const config = {
-  matcher: '/detail.html',
+  matcher: ['/detail.html', '/:slug([a-z0-9_-]+)'],
 };

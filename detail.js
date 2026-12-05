@@ -115,7 +115,7 @@ async function tampilkanAddonTerkait(item) {
                     </div>`).join('')}
             </div>`;
         section.querySelectorAll('.kartu-geser').forEach(kartu => {
-            const buka = () => { window.location.href = `detail.html?slug=${encodeURIComponent(kartu.dataset.slug)}`; };
+            const buka = () => { window.location.href = `/${encodeURIComponent(kartu.dataset.slug)}`; };
             kartu.addEventListener('click', buka);
             kartu.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } });
         });
@@ -127,7 +127,12 @@ async function tampilkanAddonTerkait(item) {
 async function tampilkanDetail() {
     const wadah = document.getElementById('isi-detail');
     const urlParams = new URLSearchParams(window.location.search);
-    const slug = urlParams.get('slug'); // Baca slug dari URL
+    let slug = urlParams.get('slug'); // URL lama: detail.html?slug=xxx
+    if (!slug) {
+        // URL bersih: /maximum_security (Vercel rewrite internal ke detail.html?slug=...)
+        const segmen = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '');
+        if (/^[a-z0-9_-]{1,80}$/i.test(segmen) && segmen !== 'detail.html') slug = segmen;
+    }
     slugSekarang = slug;
     if (!slug) {
         wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-exclamation-circle"></i><p>Addon tidak ditemukan</p></div>`;
