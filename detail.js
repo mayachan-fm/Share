@@ -202,7 +202,7 @@ async function tampilkanDetail() {
         tampilkanAddonTerkait(item); // Addon Terkait (sekategori)
         // Tombol share WhatsApp — buka WA dengan pesan berisi nama addon + link.
         document.getElementById('tombol-share-wa')?.addEventListener('click', () => {
-            const pesan = `Cek addon Minecraft ini: ${item['nama file']}\n${linkDetail}`;
+            const pesan = `Cek kartu web Minecraft ini: ${item['nama file']}\n${linkDetail}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank');
         });
         // Download Gate Stage P9 — server-side gate/session.
