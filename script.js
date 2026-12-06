@@ -46,6 +46,27 @@ function ambilDaftarLikeLokal() {
         return [];
     }
 }
+// ==============================================
+// BANTUAN TAMPILAN KARTU — label kategori, deskripsi ringkas, escape HTML
+// ==============================================
+function escapeTeks(teks) {
+    return String(teks ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function ringkasDeskripsi(teks) {
+    return String(teks || '').replace(/\s+/g, ' ').trim();
+}
+function labelKategori(item) {
+    const k = String(item.kategori || '').toLowerCase();
+    const tipe = String(item['type file'] || '').toLowerCase();
+    if (k === 'resource' || tipe.includes('texture') || tipe.includes('resource')) return 'TEXTURE PACK';
+    if (k === 'peta' || tipe.includes('maps') || tipe.includes('world')) return 'MAP / WORLD';
+    if (k === 'apk' || tipe === 'apk') return 'APK';
+    if (tipe.includes('skin')) return 'SKIN';
+    if (tipe.includes('shader')) return 'SHADER';
+    return 'ADDON';
+}
 function tampilkanKartuLogin() {
     if (document.getElementById("kartu-login-overlay")) return;
     const overlay = document.createElement("div");
@@ -277,16 +298,22 @@ function tampilkanTopAddon() {
         const kartu = document.createElement('div');
         kartu.className = 'kartu-addon kartu-geser';
         kartu.dataset.kategori = item.kategori || 'lainnya';
+        const tipeBadgeTop = item['type file'] ? `<span class="tipe-file">${escapeTeks(item['type file'])}</span>` : '';
+        const deskripsiTop = ringkasDeskripsi(item.description);
         kartu.innerHTML = `
             <div class="gambar-wadah">
+                ${tipeBadgeTop}
                 ${baruDiperbarui(item) ? '<span class="badge-diperbarui"><i class="fa fa-refresh"></i> Diperbarui</span>' : ''}
-                <img src="${item['link gambar']}" alt="${item['nama file']}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
+                <img src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
             </div>
             <div class="kartu-isi">
-                <h4>${item['nama file']}</h4>
-                <div class="info-unduh">
-                    <i class="fa fa-download"></i>
-                    ${item['jumlah unduh'] || 0} unduhan
+                <span class="label-kartu">${labelKategori(item)}</span>
+                <h4>${escapeTeks(item['nama file'])}</h4>
+                ${deskripsiTop ? `<p class="deskripsi-kartu">${escapeTeks(deskripsiTop)}</p>` : ''}
+                <div class="baris-meta">
+                    ${item['versi mc'] ? `<span class="meta-versi"><i class="fa fa-cube"></i>${escapeTeks(item['versi mc'])}</span>` : ''}
+                    ${item.ukuran ? `<span class="meta-ukuran"><i class="fa fa-hdd-o"></i>${escapeTeks(item.ukuran)}</span>` : ''}
+                    <span class="meta-unduh"><i class="fa fa-download"></i>${item['jumlah unduh'] || 0}</span>
                 </div>
             </div>
         `;
@@ -346,21 +373,25 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
         const kartu = document.createElement('div');
         kartu.className = 'kartu-addon';
         kartu.dataset.kategori = item.kategori || 'lainnya';
-        const tipeFile = item['type file'] ? `<span class="tipe-file">${item['type file']}</span>` : '';
+        const tipeFile = item['type file'] ? `<span class="tipe-file">${escapeTeks(item['type file'])}</span>` : '';
         const linkDetail = `/${encodeURIComponent(item.slug)}`;
         const sudahDiLike = daftarLike.includes(item.slug);
         const jumlahLike = item['jumlah like'] || 0;
+        const deskripsiGrid = ringkasDeskripsi(item.description);
         kartu.innerHTML = `
             <div class="gambar-wadah">
                 ${tipeFile}
                 ${baruDiperbarui(item) ? '<span class="badge-diperbarui"><i class="fa fa-refresh"></i> Diperbarui</span>' : ''}
-                <img src="${item['link gambar']}" alt="${item['nama file']}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/400x180/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
+                <img src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/400x180/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
             </div>
             <div class="kartu-isi">
-                <h3>${item['nama file']}</h3>
-                <div class="garis-pembatas"></div>
-                <div class="bagian-aksi">
-                    <div class="info-unduh"><i class="fa fa-download"></i> ${item['jumlah unduh'] || 0}</div>
+                <span class="label-kartu">${labelKategori(item)}</span>
+                <h3>${escapeTeks(item['nama file'])}</h3>
+                ${deskripsiGrid ? `<p class="deskripsi-kartu">${escapeTeks(deskripsiGrid)}</p>` : ''}
+                <div class="bagian-meta">
+                    ${item['versi mc'] ? `<span class="meta-versi"><i class="fa fa-cube"></i>${escapeTeks(item['versi mc'])}</span>` : ''}
+                    ${item.ukuran ? `<span class="meta-ukuran"><i class="fa fa-hdd-o"></i>${escapeTeks(item.ukuran)}</span>` : ''}
+                    <span class="meta-unduh"><i class="fa fa-download"></i>${item['jumlah unduh'] || 0} unduhan</span>
                     <div class="grup-tombol-kanan">
                         <button class="tombol-like ${sudahDiLike ? 'sudah' : ''}" data-slug="${item.slug}">
                             <i class="fa fa-thumbs-up"></i> <span>${jumlahLike}</span>
