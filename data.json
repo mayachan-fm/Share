@@ -4382,5 +4382,17 @@
     "ukuran": "4.25 KB",
     "tanggal unggah": "6 Desember 2026",
     "description": "BY CR SALL"
+  },
+  "mech_animals": {
+    "slug": "mech_animals",
+    "nama file": "Mech Animals",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-06-5e722640-df0a-43c2-8204-33a0b17c4182.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Mech.Animals.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "11.34 MB",
+    "tanggal unggah": "6 Desember 2026",
+    "description": "Satwa liar robotik telah menguasai lima bioma yang terlahir kembali. Jinakkan bot Anda sendiri, kirimkan ke tambang, berburu atau menjaga, lalu bangun mekanisme untuk menjatuhkan 5 bos epik.\n\n+ 29 hewan mekanis untuk dijinakkan\n+ 5 bos multi-fase\n+ Bijih, baju besi, dan senjata baru\n+ 12+ peningkatan mekanisme: jetpack, drone, meriam es"
   }
 }
