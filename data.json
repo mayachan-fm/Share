@@ -3216,12 +3216,12 @@
     "type file": "Addon",
     "kategori": "addon",
     "link gambar": "https://cdn.phototourl.com/member/2026-10-02-426382ce-ee50-45b2-8f85-ca6a94c8d827.jpg",
-    "link download": "https://files.catbox.moe/2js0od.mcaddon",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Fiery.Combat.mcaddon",
     "versi mc": "1.26+",
     "ukuran": "543 KB",
     "tanggal unggah": "3 Oktober 2026",
-    "tanggal diperbarui": "3 Oktober 2026",
-    "description": "Fiery Combat menggantikan sistem pertarungan bawaan Minecraft dengan sistem pertarungan yang lebih responsif dan berbasis keterampilan yang berfokus pada pengaturan waktu, posisi, dan penanganan senjata . Serangan, pertahanan, pergerakan, dan reaksi terhadap serangan dirancang untuk membuat setiap pertarungan terasa lebih terencana dan menarik."
+    "description": "Fiery Combat menggantikan sistem pertarungan bawaan Minecraft dengan sistem pertarungan yang lebih responsif dan berbasis keterampilan yang berfokus pada pengaturan waktu, posisi, dan penanganan senjata . Serangan, pertahanan, pergerakan, dan reaksi terhadap serangan dirancang untuk membuat setiap pertarungan terasa lebih terencana dan menarik.",
+    "tanggal diperbarui": "6 Desember 2026"
   },
   "ygp_immortal_dog": {
     "slug": "ygp_immortal_dog",
