@@ -3581,3 +3581,69 @@ html.tema-terang .latar-gambar{
     #wadah-addon .kartu-addon .gambar-wadah { height: auto; }
     #wadah-addon .kartu-addon .gambar-wadah img { height: auto !important; }
 }
+
+/* ==========================================================
+   PENYESUAIAN: tombol like & salin link dipindah ke halaman detail.
+   Kartu beranda jadi lebih ringkas; baris meta tanpa garis pemisah.
+   ========================================================== */
+#wadah-addon .bagian-meta {
+    border-top: none;
+    padding-top: 2px;
+    gap: 6px 10px;
+}
+#wadah-addon .kartu-isi {
+    padding: 9px 11px 10px;
+}
+#wadah-addon .deskripsi-kartu {
+    margin-bottom: 7px;
+}
+
+/* Tombol suka di halaman detail (di samping tombol Unduh File) */
+.tombol-like-detail {
+    height: 48px;
+    min-width: 56px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: var(--batasGelap);
+    color: var(--teksAbu);
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.tombol-like-detail:hover {
+    background: var(--merahUtama);
+    color: #fff;
+}
+.tombol-like-detail.sudah {
+    background: rgba(255, 59, 48, 0.28);
+    color: var(--merahUtama);
+}
+
+/* Enam tema Premium untuk tombol suka detail */
+html.tema-gaming .tombol-like-detail, html.tema-terang .tombol-like-detail,
+html.tema-pixel .tombol-like-detail, html.tema-banner .tombol-like-detail,
+html.tema-neon .tombol-like-detail, html.tema-emas .tombol-like-detail {
+    background: var(--tema-chip);
+    color: var(--tema-redup);
+}
+html.tema-gaming .tombol-like-detail.sudah, html.tema-terang .tombol-like-detail.sudah,
+html.tema-pixel .tombol-like-detail.sudah, html.tema-banner .tombol-like-detail.sudah,
+html.tema-neon .tombol-like-detail.sudah, html.tema-emas .tombol-like-detail.sudah {
+    background: var(--tema-glow-soft);
+    color: var(--tema-aksen);
+}
+html.tema-gaming .tombol-like-detail:hover, html.tema-terang .tombol-like-detail:hover,
+html.tema-pixel .tombol-like-detail:hover, html.tema-banner .tombol-like-detail:hover,
+html.tema-neon .tombol-like-detail:hover, html.tema-emas .tombol-like-detail:hover {
+    background: var(--tema-aksen);
+    color: var(--tema-aksen-tek);
+}
+@media (max-width: 520px) {
+    .tombol-like-detail { min-width: 52px; padding: 0 11px; }
+}

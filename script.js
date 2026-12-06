@@ -12,7 +12,7 @@ const firebaseConfig = {
 };
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { auth, onAuthStateChanged } from "./auth.js";
-import { getDatabase, ref, get, set, increment } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 // ==============================================
 // TEMA TAMPILAN GLOBAL — terapkan tema tersimpan dari localStorage
 // (dipilih di halaman Profil, key 'tema-mcaddon'). Dijalankan secepat
@@ -368,15 +368,12 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
     const mulaiIdx = (halamanAktif - 1) * ITEM_PER_HALAMAN;
     const iris = dataYangDitampilkan.slice(mulaiIdx, mulaiIdx + ITEM_PER_HALAMAN);
     const fragmen = document.createDocumentFragment();
-    const daftarLike = ambilDaftarLikeLokal();
     iris.forEach((item) => {
         const kartu = document.createElement('div');
         kartu.className = 'kartu-addon';
         kartu.dataset.kategori = item.kategori || 'lainnya';
         const tipeFile = item['type file'] ? `<span class="tipe-file">${escapeTeks(item['type file'])}</span>` : '';
         const linkDetail = `/${encodeURIComponent(item.slug)}`;
-        const sudahDiLike = daftarLike.includes(item.slug);
-        const jumlahLike = item['jumlah like'] || 0;
         const deskripsiGrid = ringkasDeskripsi(item.description);
         kartu.innerHTML = `
             <div class="gambar-wadah">
@@ -392,49 +389,10 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
                     ${item['versi mc'] ? `<span class="meta-versi"><i class="fa fa-cube"></i>${escapeTeks(item['versi mc'])}</span>` : ''}
                     ${item.ukuran ? `<span class="meta-ukuran"><i class="fa fa-hdd-o"></i>${escapeTeks(item.ukuran)}</span>` : ''}
                     <span class="meta-unduh"><i class="fa fa-download"></i>${item['jumlah unduh'] || 0} unduhan</span>
-                    <div class="grup-tombol-kanan">
-                        <button class="tombol-like ${sudahDiLike ? 'sudah' : ''}" data-slug="${item.slug}">
-                            <i class="fa fa-thumbs-up"></i> <span>${jumlahLike}</span>
-                        </button>
-                        <button class="tombol-bagi" data-link="${window.location.origin}/${encodeURIComponent(item.slug)}">
-                            <i class="fa fa-link"></i>
-                        </button>
-                    </div>
                 </div>
             </div>
         `;
-        kartu.addEventListener('click', e => {
-            if (!e.target.closest('.tombol-bagi') && !e.target.closest('.tombol-like')) window.location.href = linkDetail;
-        });
-        kartu.querySelector('.tombol-bagi').addEventListener('click', e => {
-            e.stopPropagation();
-            salinLink(e.currentTarget.dataset.link);
-        });
-        kartu.querySelector('.tombol-like').addEventListener('click', async e => {
-            e.stopPropagation();
-            const tombol = e.currentTarget;
-            const slug = tombol.dataset.slug;
-            if (!authSiap) return;
-            if (!penggunaLogin) {
-                tampilkanKartuLogin();
-                return;
-            }
-            const kunci = kunciLikePengguna();
-            const daftar = ambilDaftarLikeLokal();
-            if (!daftar.includes(slug)) {
-                daftar.push(slug);
-                localStorage.setItem(kunci, JSON.stringify(daftar));
-                const idAddon = Object.keys(semuaDataAddon).find(k => semuaDataAddon[k].slug === slug);
-                if (!idAddon) return;
-                const refLike = ref(db, 'jumlah_like/' + idAddon);
-                const snap = await get(refLike);
-                const baru = (snap.exists() ? snap.val() : 0) + 1;
-                await set(refLike, baru);
-                semuaDataAddon[idAddon]['jumlah like'] = baru;
-                tombol.classList.add('sudah');
-                tombol.querySelector('span').textContent = baru;
-            }
-        });
+        kartu.addEventListener('click', () => { window.location.href = linkDetail; });
         fragmen.appendChild(kartu);
     });
     wadah.appendChild(fragmen);

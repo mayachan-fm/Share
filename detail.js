@@ -14,7 +14,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.
 import { auth, onAuthStateChanged, ambilRole } from "./auth.js";
 import { cekAksesDownload } from "./download-access.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
-import { getDatabase, ref, get, increment, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 // ==============================================
 // TEMA TAMPILAN GLOBAL — terapkan tema tersimpan dari localStorage
 // (dipilih di halaman Profil, key 'tema-mcaddon').
@@ -70,6 +70,17 @@ function siapkanInputKomentar() {
 }
 // ==============================================
 let idAddonSekarang = null;
+let jumlahLikeSekarang = 0;
+let sudahLikeSekarang = false;
+// Like memakai kunci localStorage yang sama dengan halaman beranda
+// ("sudahLike_<uid>") supaya daftar "Disukai" konsisten di semua halaman.
+function kunciLikeDetail() {
+    return usuarioActual ? `sudahLike_${usuarioActual.uid}` : 'sudahLike_tidak_login';
+}
+function ambilLikeLokalDetail() {
+    if (!usuarioActual) return [];
+    try { return JSON.parse(localStorage.getItem(kunciLikeDetail()) || '[]'); } catch { return []; }
+}
 function bukaLaporanDetail(slug, nama) {
     let modal=document.getElementById('modal-laporkan-addon-detail');
     if(!modal){
@@ -165,9 +176,18 @@ async function tampilkanDetail() {
         idAddonSekarang = idAddon; // Simpan ID untuk Firebase
         const linkDetail = window.location.href;
 
-        // Ambil jumlah unduh dari Firebase, bukan dari JSON
-        const snapUnduh = await get(ref(db, `jumlah_unduh/${idAddon}`));
-        let jumlahUnduh = snapUnduh.exists() ? snapUnduh.val() : 0;
+        // Statistik unduh & like dari Firebase — bila koneksi RTDB gagal,
+        // halaman tetap tampil (angka awal 0), tidak menggagalkan render.
+        let jumlahUnduh = 0;
+        try {
+            const snapUnduh = await get(ref(db, `jumlah_unduh/${idAddon}`));
+            jumlahUnduh = snapUnduh.exists() ? snapUnduh.val() : 0;
+            const snapLike = await get(ref(db, `jumlah_like/${idAddon}`));
+            jumlahLikeSekarang = snapLike.exists() ? snapLike.val() : 0;
+        } catch (statErr) {
+            console.warn('Statistik Firebase tidak dimuat:', statErr);
+        }
+        sudahLikeSekarang = ambilLikeLokalDetail().includes(idAddon);
         wadah.innerHTML = `
             <div class="kartu-detail">
                 <img src="${item['link gambar']}" alt="${item['nama file']}" class="detail-gambar" onerror="this.src='https://via.placeholder.com/700x400/5D9C41/ffffff?text=${encodeURIComponent(item['nama file'])}'">
@@ -193,6 +213,9 @@ async function tampilkanDetail() {
                         <button type="button" class="tombol-unduh" id="tombol-download-gate" data-id="${idAddonSekarang}">
                             <i class="fa fa-download"></i> Unduh File
                         </button>
+                        <button type="button" class="tombol-like-detail ${sudahLikeSekarang ? 'sudah' : ''}" id="tombol-like-detail" title="Tandai suka addon ini">
+                            <i class="fa fa-thumbs-up"></i> <span id="jumlah-like-detail">${jumlahLikeSekarang}</span>
+                        </button>
                         <button class="tombol-bagi-detail" onclick="salinLink('${linkDetail}')" title="Salin Link">
                             <i class="fa fa-link"></i>
                         </button>
@@ -209,6 +232,30 @@ async function tampilkanDetail() {
         document.getElementById('tombol-share-wa')?.addEventListener('click', () => {
             const pesan = `Cek kartu web Minecraft ini: ${item['nama file']}\n${linkDetail}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank');
+        });
+        // Tombol suka — pindah ke halaman detail dari kartu beranda.
+        const tombolLike = document.getElementById('tombol-like-detail');
+        tombolLike?.addEventListener('click', async () => {
+            if (!usuarioActual) { window.location.href = '/profil'; return; }
+            if (sudahLikeSekarang) { tampilkanNotif('notif-like-sudah'); return; }
+            try {
+                const baru = (jumlahLikeSekarang || 0) + 1;
+                await set(ref(db, `jumlah_like/${idAddonSekarang}`), baru);
+                const daftar = ambilLikeLokalDetail();
+                if (!daftar.includes(idAddonSekarang)) {
+                    daftar.push(idAddonSekarang);
+                    localStorage.setItem(kunciLikeDetail(), JSON.stringify(daftar));
+                }
+                sudahLikeSekarang = true;
+                jumlahLikeSekarang = baru;
+                tombolLike.classList.add('sudah');
+                const angka = tombolLike.querySelector('#jumlah-like-detail');
+                if (angka) angka.textContent = baru;
+                tampilkanNotif('notif-like');
+            } catch (e) {
+                console.warn('Gagal menyukai addon:', e);
+                alert('Gagal menyukai addon ini, coba lagi nanti.');
+            }
         });
         // Download Gate Stage P9 — server-side gate/session.
         const tombolGate = document.getElementById('tombol-download-gate');
