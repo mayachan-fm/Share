@@ -3659,3 +3659,111 @@ html.tema-neon .tombol-like-detail:hover, html.tema-emas .tombol-like-detail:hov
 @media (max-width: 520px) {
     .tombol-like-detail { min-width: 52px; padding: 0 11px; }
 }
+
+/* ==============================================
+   DASBOR ADDON PALING POPULER (top 5)
+   ============================================== */
+.bagian-populer { margin: 24px 0 4px; }
+.populer-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.populer-judul .judul-bagian { margin: 0; }
+.populer-sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--tema-redup, #9aa7a1);
+}
+.populer-tab { display: flex; gap: 8px; flex-wrap: wrap; }
+.populer-tab-btn {
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--tema-batas, var(--batasGelap));
+    background: var(--tema-kartu, var(--gelapKartu));
+    color: var(--tema-redup, #c8d2cc);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.populer-tab-btn:hover { color: #fff; border-color: var(--merahUtama); transform: translateY(-1px); }
+.populer-tab-btn.aktif {
+    background: var(--merahUtama);
+    border-color: var(--merahUtama);
+    color: #fff;
+}
+.populer-daftar { display: flex; flex-direction: column; gap: 10px; }
+.baris-populer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--tema-kartu, var(--gelapKartu));
+    border: 1px solid var(--tema-batas, var(--batasGelap));
+    text-decoration: none;
+    color: inherit;
+    transition: transform .18s ease, border-color .18s ease;
+}
+.baris-populer:hover { transform: translateY(-2px); border-color: var(--merahUtama); }
+.peringkat {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    background: var(--tema-chip, var(--batasGelap));
+    color: var(--tema-redup, #c8d2cc);
+}
+.peringkat.juara-1 { background: linear-gradient(135deg, #ffd54a, #ffb300); color: #3a2a00; }
+.peringkat.juara-2 { background: linear-gradient(135deg, #e5e9ec, #9aa7b0); color: #1f272c; }
+.peringkat.juara-3 { background: linear-gradient(135deg, #e0a06a, #a9672f); color: #3a1d05; }
+.populer-thumb {
+    width: 96px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex: 0 0 auto;
+}
+.populer-info { flex: 1 1 auto; min-width: 0; }
+.populer-info h3 {
+    margin: 4px 0 6px;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.populer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--tema-redup, #9aa7a1);
+}
+.populer-meta i { margin-right: 4px; }
+.populer-skor {
+    flex: 0 0 auto;
+    min-width: 46px;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(255, 59, 48, .12);
+    color: var(--merahUtama);
+    font-weight: 800;
+    font-size: 14px;
+}
+@media (max-width: 560px) {
+    .populer-thumb { width: 72px; height: 46px; }
+    .populer-info h3 { font-size: 14px; }
+    .populer-meta { gap: 8px; font-size: 11px; }
+    .populer-header { align-items: flex-start; }
+}

@@ -252,6 +252,7 @@ async function tampilkanAddon() {
         document.getElementById('jumlah-unduh-total').textContent = totalUnduh;
         muatTotalPengguna(); // Total Pengguna dari /api/public-stats
         tampilkanTopAddon();
+        renderPopuler();
         wadah.innerHTML = '';
         tampilkanDaftar(daftarAddon);
         aturFilterKategori();
@@ -795,10 +796,92 @@ function initLoncengNotifikasi() {
     timerPollNotifikasi = setInterval(muatNotifikasiHeader, 60000); // refresh tiap 60 detik
 }
 // ==============================================
+// DASBOR POPULER — 5 addon teratas per periode
+// Skor = unduhan + 3 × suka. Tab:
+//  - tahun  : skor tertinggi keseluruhan
+//  - minggu : skor tertinggi, lalu yang terbaru/diperbarui
+//  - hari   : terbaru lebih dulu, lalu skor tertinggi
+// ==============================================
+let periodePopuler = 'tahun';
+let populerTerinitialisasi = false;
+
+function skorPopuler(item) {
+    return (Number(item['jumlah unduh']) || 0) + 3 * (Number(item['jumlah like']) || 0);
+}
+
+function daftarPopuler(periode) {
+    const sumber = [...daftarAddon];
+    if (periode === 'hari') {
+        sumber.sort((a, b) => (waktuTerbaru(b) - waktuTerbaru(a)) || (skorPopuler(b) - skorPopuler(a)));
+    } else if (periode === 'minggu') {
+        sumber.sort((a, b) => (skorPopuler(b) - skorPopuler(a)) || (waktuTerbaru(b) - waktuTerbaru(a)));
+    } else {
+        sumber.sort((a, b) => skorPopuler(b) - skorPopuler(a));
+    }
+    return sumber.slice(0, 5);
+}
+
+const SUB_POPULER = {
+    hari: "5 addon terbaru dengan suka & unduhan tertinggi.",
+    minggu: "Peringkat suka & unduhan, diprioritaskan yang baru diperbarui.",
+    tahun: "Berdasarkan total suka & unduhan terbanyak tahun ini."
+};
+
+function renderPopuler() {
+    const wadah = document.getElementById('wadah-populer');
+    if (!wadah) return;
+    const sub = document.getElementById('populer-sub');
+    if (sub) sub.textContent = SUB_POPULER[periodePopuler] || SUB_POPULER.tahun;
+
+    const daftar = daftarPopuler(periodePopuler);
+    if (!daftar.length) {
+        wadah.innerHTML = '<div class="pesan-kosong"><i class="fa fa-thumbs-o-up"></i><p>Belum ada data populer</p></div>';
+        return;
+    }
+    wadah.innerHTML = '';
+    daftar.forEach((item, idx) => {
+        const nomor = idx + 1;
+        const kelasPeringkat = nomor === 1 ? 'juara-1' : nomor === 2 ? 'juara-2' : nomor === 3 ? 'juara-3' : '';
+        const baris = document.createElement('a');
+        baris.className = 'baris-populer kartu-populer';
+        baris.href = `/${encodeURIComponent(item.slug)}`;
+        baris.innerHTML = `
+            <span class="peringkat ${kelasPeringkat}">${nomor}</span>
+            <img class="populer-thumb" src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/160x90/ff3b30/ffffff?text=No+Img'">
+            <div class="populer-info">
+                <span class="label-kartu">${labelKategori(item)}</span>
+                <h3>${escapeTeks(item['nama file'])}</h3>
+                <p class="populer-meta">
+                    <span><i class="fa fa-download"></i>${item['jumlah unduh'] || 0} unduhan</span>
+                    <span><i class="fa fa-heart"></i>${item['jumlah like'] || 0} suka</span>
+                </p>
+            </div>
+            <span class="populer-skor" title="Skor = unduhan + 3 × suka">${skorPopuler(item)}</span>
+        `;
+        wadah.appendChild(baris);
+    });
+}
+
+function initPopuler() {
+    if (populerTerinitialisasi) return;
+    const tombolList = document.querySelectorAll('.populer-tab-btn');
+    if (!tombolList.length) return;
+    populerTerinitialisasi = true;
+    tombolList.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            periodePopuler = btn.dataset.periode || 'tahun';
+            tombolList.forEach(b => b.classList.toggle('aktif', b === btn));
+            renderPopuler();
+        });
+    });
+}
+
+// ==============================================
 // MULAI SEMUA FUNGSI
 // ==============================================
 document.addEventListener('DOMContentLoaded', () => {
     tampilkanAddon();
+    initPopuler();
     aturTabTopAddon();
     aturNavigasiBawah();
     initLoncengNotifikasi();

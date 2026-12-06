@@ -108,12 +108,12 @@ tampilkanStatusTombol();
 // Peta elemen → jenis suara. Delegasi satu kali, berlaku juga untuk
 // kartu/komentar yang dibuat dinamis oleh JavaScript.
 const PETA_SELECTOR = [
-    [".kartu-addon, .kartu-geser", "kartu"],
+    [".kartu-addon, .kartu-geser, .baris-populer", "kartu"],
     ["#tombol-download-gate, .tombol-unduh, .artikel-download-lanjut, .iklan-tombol-cek", "unduh"],
     ["#tombol-like-detail, .tombol-like", "suka"],
     [".tombol-bagi-detail, .tombol-bagi", "salin"],
     ["#tombol-kirim, .tombol-kirim-reply, .form-laporan-addon button[type='submit']", "kirim"],
-    [".tombol-cari, .btn-kategori, .tab-top, .tombol-paginasi, .tombol-lanjut-pilihan", "umum"],
+    [".tombol-cari, .btn-kategori, .tab-top, .tombol-paginasi, .tombol-lanjut-pilihan, .populer-tab-btn", "umum"],
     [".tombol-akun, .tombol-sekunder, .tombol-logout, .tombol-share", "umum"],
     [".tombol-kembali, .login-tutup", "kembali"]
 ];
