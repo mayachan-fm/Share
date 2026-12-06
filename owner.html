@@ -200,6 +200,7 @@
 <body>
 <header class="header-tetap"><div class="container header-dalam">
 <a href="/" class="logo-web"><img src="logo.png" alt="MC Addon Share"><span>MC Addon Share</span></a>
+<div class="header-aksi"><button type="button" class="header-ikon" id="tombol-suara" aria-label="Matikan suara klik" title="Suara klik: nyala"><i class="fa fa-volume-up" aria-hidden="true"></i></button></div>
 </div></header>
 <main class="konten-utama"><section class="halaman-detail"><div class="container"><div class="kartu-detail owner-panel-shell">
 <div class="detail-isi profil-halaman" id="owner-app"><p>Memeriksa akses...</p></div>
@@ -210,6 +211,7 @@
 <a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
 <a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
 </nav>
+<script type="module" src="suara.js"></script>
 <script type="module">
 import {auth, db, onAuthStateChanged, ambilRole} from "./auth.js";
 import {ref, get} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";

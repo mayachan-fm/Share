@@ -2491,6 +2491,18 @@ body {
     background: rgba(255, 255, 255, 0.08);
 }
 
+button.header-ikon {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button.header-ikon i {
+    pointer-events: none;
+}
+
 /* KONTEN */
 .container {
     width: min(92%, 980px);
