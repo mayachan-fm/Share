@@ -210,9 +210,9 @@ function tampilkanAddonDisukaiDariUrl() {
     document.querySelectorAll(".btn-kategori").forEach(b => b.classList.remove("aktif"));
     document.querySelector('.btn-kategori[data-filter="semua"]')?.classList.add("aktif");
     const judul = document.querySelector(".daftar-addon .judul-bagian");
-    if (judul) judul.innerHTML = "👍 Addon Disukai";
+    if (judul) judul.innerHTML = "👍 Kartu Disukai";
     if (!penggunaLogin) {
-        wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-user"></i><p>Login diperlukan</p><span>Silakan login untuk melihat addon yang kamu sukai.</span><br><a href="/profil" class="tombol-utama tombol-login-lanjut">Login / Daftar</a></div>`;
+        wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-user"></i><p>Login diperlukan</p><span>Silakan login untuk melihat kartu yang kamu sukai.</span><br><a href="/profil" class="tombol-utama tombol-login-lanjut">Login / Daftar</a></div>`;
     } else {
         tampilkanDaftar(hasil);
     }
@@ -272,7 +272,7 @@ function tampilkanTopAddon() {
     // Sumber: hasil pencarian/kategori jika aktif, jika tidak pakai seluruh katalog.
     const sumberAwal = daftarTerfilter !== null ? daftarTerfilter : daftarAddon;
     const judulEl = document.querySelector('.bagian-top-addon .judul-bagian');
-    if (judulEl) judulEl.innerHTML = daftarTerfilter !== null ? '🔍 Hasil Pencarian' : '🔥 Pilihan Addon';
+    if (judulEl) judulEl.innerHTML = daftarTerfilter !== null ? '🔍 Hasil Pencarian' : '🔥 Pilihan kartu';
     let sumber = [...sumberAwal];
     if (versiAktif !== 'semua') {
         sumber = sumber.filter(item => String(item['versi mc'] || '').trim() === versiAktif);
@@ -292,7 +292,7 @@ function tampilkanTopAddon() {
     terurut = terurut.slice(0, batasPilihanAddon);
     wadah.innerHTML = '';
     if (terurut.length === 0) {
-        wadah.innerHTML = `<div class="pesan-hilang"><i class="fa fa-search-minus"></i><p>Addon tidak ditemukan</p></div>`;
+        wadah.innerHTML = `<div class="pesan-hilang"><i class="fa fa-search-minus"></i><p>Kartu tidak ditemukan</p></div>`;
         return;
     }
     terurut.forEach((item) => {
