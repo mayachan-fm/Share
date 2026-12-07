@@ -4406,5 +4406,17 @@
     "ukuran": "2.68 KB",
     "tanggal unggah": "6 Desember 2026",
     "description": "By -NC"
+  },
+  "mosaic_skin_deep": {
+    "slug": "mosaic_skin_deep",
+    "nama file": "Mosaic Skin Deep",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-07-65eef7b3-a568-4b3b-bb4d-f613341b5fc8.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Mosaic_Skin_Deep-1.1.1-26.50.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "5.57 MB",
+    "tanggal unggah": "7 Desember 2026",
+    "description": "Mosaic Skin Deep adalah add-on perubahan bentuk untuk Minecraft Bedrock Edition dan MCPE. Tubuhmu akan terurai menjadi kubus untuk setiap piksel kulitmu sendiri, lalu akan terbentuk kembali sebagai sekumpulan piksel, salah satu dari 11 mob, balok, atau perahu saat kamu menyentuh air. Setiap kubus mempertahankan warnanya, sehingga tetap terlihat seperti dirimu: wajahmu, rambutmu, pakaianmu."
   }
 }
