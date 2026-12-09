@@ -4454,5 +4454,17 @@
     "ukuran": "5.82 KB",
     "tanggal unggah": "9 Desember 2026",
     "description": "Unknown"
+  },
+  "world_bosses": {
+    "slug": "world_bosses",
+    "nama file": "World Bosses",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-09-0e1164bd-11a6-4043-9f0c-c4665bea018b.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/World.Bosses.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "10.13 MB",
+    "tanggal unggah": "9 Desember 2026",
+    "description": "Pertempuran monster baru yang kuat, bos mini, dan bos epik di 2 bioma baru: Lembah Jiwa yang Hilang dan Kawah Magma. Hadapi High Lich dan Inferno Conqueror, kumpulkan tetes langka, dan buat senjata, baju besi, dan peningkatan yang kuat menggunakan bahan unik. Bertahan dalam pertempuran sengit dan taklukkan dunia mematikan ini!\n\n+ Dibuat oleh: Hourglass Studios"
   }
 }
