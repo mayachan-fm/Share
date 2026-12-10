@@ -8,7 +8,7 @@
 const UA_CRAWLER = /facebookexternalhit|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|redditbot|Googlebot|BingPreview|Applebot/i;
 const SLUG_PATTERN = /^[a-z0-9_-]{1,80}$/i;
 // Halaman statis bersih: jangan diperlakukan sebagai slug addon oleh crawler.
-const HALAMAN_STATIS = new Set(['profil', 'game', 'admin', 'owner', 'index', 'detail']);
+const HALAMAN_STATIS = new Set(['profil', 'game', 'admin', 'owner', 'toko', 'index', 'detail']);
 
 export default function middleware(req) {
   const ua = req.headers.get('user-agent') || '';

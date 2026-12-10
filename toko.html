@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Produk — MC Addon Share</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- === OPEN GRAPH / PRATINJAU WHATSAPP === -->
+    <meta property="og:site_name" content="MC Addon Share" />
+    <meta property="og:title" content="Toko Produk Komunitas — MC Addon Share" />
+    <meta property="og:description" content="Skin, addon, dan karya kreator komunitas Minecraft Bedrock." />
+    <meta property="og:url" content="https://mc-share.vercel.app/toko" />
+    <meta property="og:image" content="https://mc-share.vercel.app/situs-logo.png" />
+    <meta property="og:type" content="website" />
+
+    <!-- === PWA (Progressive Web App) === -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#101916">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MC Addon">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div class="dekorasi-atas"></div>
+
+<header class="header header-tetap">
+    <div class="container header-dalam">
+        <a href="/" class="tombol-kembali">
+            <i class="fa fa-arrow-left"></i> Beranda
+        </a>
+        <div class="header-aksi">
+            <button type="button" class="header-ikon menu-toko-btn" id="tombol-menu-toko" aria-label="Menu toko" title="Menu Toko">
+                <i class="fa fa-bars"></i>
+            </button>
+            <button type="button" class="header-ikon" id="tombol-suara" aria-label="Matikan suara klik" title="Suara klik: nyala"><i class="fa fa-volume-up" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <div class="menu-toko-panel" id="menu-toko" hidden>
+        <button type="button" class="menu-toko-item aktif" data-view="katalog"><i class="fa fa-shopping-bag"></i> Katalog Produk</button>
+        <button type="button" class="menu-toko-item" data-view="kreator"><i class="fa fa-pencil-square"></i> Menu Kreator (Jual Produk)</button>
+        <button type="button" class="menu-toko-item" data-view="info"><i class="fa fa-info-circle"></i> Cara Kerja & Syarat</button>
+    </div>
+</header>
+
+<main class="konten-utama">
+<section class="halaman-toko">
+    <div class="container">
+
+        <!-- ===== VIEW: KATALOG ===== -->
+        <section id="view-katalog" class="toko-view">
+            <div class="toko-heading">
+                <h1 class="judul-bagian">🛍️ Toko Produk Komunitas</h1>
+                <p class="toko-sub">Skin, addon, dan karya kreator komunitas. Pembeli diarahkan langsung ke penjual untuk bertransaksi.</p>
+            </div>
+            <div class="toko-filter" id="filter-kategori-toko" role="tablist" aria-label="Filter kategori produk">
+                <button type="button" class="toko-chip aktif" data-kategori="semua">Semua</button>
+                <button type="button" class="toko-chip" data-kategori="skin">Skin</button>
+                <button type="button" class="toko-chip" data-kategori="addon">Addon / Mod</button>
+                <button type="button" class="toko-chip" data-kategori="texture">Texture Pack</button>
+                <button type="button" class="toko-chip" data-kategori="peta">Peta / World</button>
+                <button type="button" class="toko-chip" data-kategori="lainnya">Lainnya</button>
+            </div>
+            <div class="grid-produk" id="wadah-produk">
+                <div class="pesan-kosong"><i class="fa fa-spinner fa-spin"></i><p>Memuat produk…</p></div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: MENU KREATOR ===== -->
+        <section id="view-kreator" class="toko-view" hidden>
+            <div class="toko-heading">
+                <h2 class="judul-bagian">✍️ Menu Kreator</h2>
+                <p class="toko-sub">Ajukan produk karyamu. Tampil di katalog setelah disetujui Owner.</p>
+            </div>
+
+            <div id="kreator-gate" class="kartu-login-toko" hidden>
+                <i class="fa fa-user-circle"></i>
+                <h3>Login diperlukan</h3>
+                <p>Untuk mengajukan produk, silakan masuk dengan akunmu dulu.</p>
+                <a href="/profil" class="tombol-utama tombol-akun">Ke Halaman Login</a>
+            </div>
+
+            <form id="form-produk" class="toko-form" autocomplete="off">
+                <label>Nama produk
+                    <input id="nama-produk" type="text" required maxlength="80" placeholder="mis. Skin Ksatria Nether">
+                </label>
+                <label>Kategori produk
+                    <select id="kategori-produk" required>
+                        <option value="skin">Skin</option>
+                        <option value="addon">Addon / Mod</option>
+                        <option value="texture">Texture Pack</option>
+                        <option value="peta">Peta / World</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </label>
+                <label>Deskripsi produk
+                    <textarea id="deskripsi-produk" rows="4" required maxlength="600" placeholder="Jelaskan isi produk, keunggulan, dan cara memakai (maks. 600 karakter)..."></textarea>
+                    <span class="batas-form-toko"><span id="hitung-deskripsi">0/600</span></span>
+                </label>
+                <div class="toko-form-dua-kolom">
+                    <label>Harga (Rp)
+                        <input id="harga-produk" type="number" min="0" step="1" required placeholder="0 = Gratis">
+                        <small>Isi 0 jika kamu memberikan produk secara gratis.</small>
+                    </label>
+                    <label>Link gambar produk (URL)
+                        <input id="gambar-produk" type="url" required maxlength="300" placeholder="https://...">
+                    </label>
+                </div>
+                <div class="toko-form-dua-kolom">
+                    <label>No. WhatsApp penjual
+                        <input id="wa-produk" type="text" maxlength="20" placeholder="08xxxxxxxxxx atau 62xxxxxxxxxx">
+                    </label>
+                    <label>Link situs / toko lain (opsional)
+                        <input id="situs-produk" type="url" maxlength="300" placeholder="https://...">
+                    </label>
+                </div>
+                <p class="toko-catatan"><i class="fa fa-info-circle"></i> Minimal salah satu kontak (WhatsApp atau situs) harus diisi agar pembeli bisa menghubungimu. Produk hanya tampil setelah persetujuan Owner.</p>
+                <button type="submit" class="tombol-utama tombol-kirim" id="tombol-kirim-produk"><i class="fa fa-paper-plane"></i> Ajukan Produk</button>
+                <div id="status-ajuan" class="owner-pesan info" role="alert" style="display:none;margin-top:12px;"></div>
+            </form>
+
+            <div class="toko-manage-subsection">
+                <h3 class="toko-sub-judul"><i class="fa fa-history"></i> Ajuan saya</h3>
+                <div id="daftar-ajuan-saya" class="daftar-ajuan-saya">
+                    <div class="admin-list-empty">Belum ada pengajuan.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: PENJELASAN ===== -->
+        <section id="view-penjelasan" class="toko-view" hidden>
+            <div class="toko-heading">
+                <h2 class="judul-bagian">ℹ️ Cara Kerja & Syarat Toko</h2>
+            </div>
+
+            <div class="penjelasan-langkah">
+                <div class="langkah-item">
+                    <span class="langkah-nomor">1</span>
+                    <div><h3>Pembeli memilih produk</h3><p>Lihat katalog, bandingkan gambar, deskripsi, dan harga.</p></div>
+                </div>
+                <div class="langkah-item">
+                    <span class="langkah-nomor">2</span>
+                    <div><h3>Menghubungi penjual</h3><p>Klik tombol WhatsApp atau situs. Negosiasi dan transaksi dilakukan langsung di luar web ini.</p></div>
+                </div>
+                <div class="langkah-item">
+                    <span class="langkah-nomor">3</span>
+                    <div><h3>Kreator mengajukan produk</h3><p>Isi Menu Kreator. Owner meninjau sebelum produk tampil di katalog.</p></div>
+            </div>
+
+            <div class="kartu-syarat-toko">
+                <h3><i class="fa fa-gavel"></i> Syarat yang harus dipenuhi penjual</h3>
+                <ul>
+                    <li>Produk adalah karya sendiri atau karya yang boleh dibagikan (jangan mengunggah ulang karya berbayar Marketplace milik orang lain).</li>
+                    <li>Gambar jelas, deskripsi jujur, dan kontak aktif.</li>
+                    <li>Harga wajar; tidak ada penipuan, barang curian, atau konten berbahaya.</li>
+                    <li>Web ini etalase katalog; pembayaran dan pengiriman file diatur antara pembeli dan penjual.</li>
+                    <li>Owner berhak menolak atau menghapus produk yang melanggar syarat.</li>
+                </ul>
+                <p class="toko-catatan"><i class="fa fa-handshake-o"></i> Ketentuan bantuan/komisi untuk kreator dibicarakan langsung dengan Owner saat pengajuan disetujui.</p>
+                <button type="button" class="tombol-sekunder menu-toko-btn" data-view="kreator"><i class="fa fa-pencil-square"></i> Mulai Ajukan Produk</button>
+            </div>
+        </section>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 MC Addon Share · Toko Komunitas</p>
+    </div>
+</footer>
+</main>
+
+<nav class="navigasi-bawah" aria-label="Navigasi utama">
+    <a href="/" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
+    <a href="/#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
+    <a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
+    <a href="/toko" class="nav-item aktif" data-nav="toko"><i class="fa fa-shopping-bag"></i><span>Toko</span></a>
+    <a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
+</nav>
+
+<div id="notif-toko" class="notifikasi">✅ Pengajuan terkirim, menunggu persetujuan Owner.</div>
+
+<script type="module" src="suara.js"></script>
+<script type="module" src="toko.js"></script>
+    <!-- === Daftarkan Service Worker PWA === -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+        });
+    }
+    </script>
+
+</body>
+</html>

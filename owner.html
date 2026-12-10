@@ -209,12 +209,13 @@
 <a href="/" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
 <a href="/#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
 <a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
+<a href="/toko" class="nav-item" data-nav="toko"><i class="fa fa-shopping-bag"></i><span>Toko</span></a>
 <a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
 </nav>
 <script type="module" src="suara.js"></script>
 <script type="module">
 import {auth, db, onAuthStateChanged, ambilRole} from "./auth.js";
-import {ref, get} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+import {ref, get, set, update, remove} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 
 const el = document.getElementById("owner-app");
 
@@ -672,6 +673,144 @@ async function muatRiwayatPengumuman() {
     box.innerHTML = `<div class="admin-list-empty">Gagal memuat riwayat: ${esc(error.message)}</div>`;
   }
 }
+// ==============================================
+// PANEL TOKO — setujui / tolak / hapus pengajuan produk
+// ==============================================
+function objSnapToList(snap) {
+  if (!snap.exists()) return [];
+  const nilai = snap.val() || {};
+  return Object.entries(nilai).map(([key, data]) => ({ key, ...(data || {}) }));
+}
+
+function formatHargaToko(angka) {
+  const n = Number(angka) || 0;
+  return n <= 0 ? "Gratis" : "Rp " + n.toLocaleString("id-ID");
+}
+
+function renderAjuanTokoOwner(daftar) {
+  const box = document.getElementById("daftar-ajuan-toko");
+  const count = document.getElementById("owner-count-ajuan-toko");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} pengajuan`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Tidak ada pengajuan yang menunggu.</div>`;
+    return;
+  }
+  box.innerHTML = daftar.map(p => `
+    <div class="owner-staff-item toko-owner-item">
+      ${p.gambar ? `<img class="toko-thumb-owner" src="${esc(p.gambar)}" alt="" onerror="this.style.display='none'">` : ""}
+      <div class="owner-staff-main">
+        <strong>${esc(p.nama)}</strong>
+        <span class="owner-role-badge">${esc(p.kategori || "produk")}</span>
+        <small>${formatHargaToko(p.harga)} · oleh ${esc(p.username || p.uid || "kreator")}</small>
+        <small class="toko-owner-deskripsi">${esc(p.deskripsi || "")}</small>
+        <small>WA: ${esc(p.wa || "-")} · Situs: ${esc(p.situs || "-")}</small>
+      </div>
+      <div class="toko-owner-aksi">
+        <button type="button" class="tombol-utama tombol-setujui-toko" data-key="${esc(p.key)}"><i class="fa fa-check"></i> Setujui</button>
+        <button type="button" class="tombol-sekunder tombol-tolak-toko" data-key="${esc(p.key)}"><i class="fa fa-times"></i> Tolak</button>
+      </div>
+    </div>`).join("");
+
+  box.querySelectorAll(".tombol-setujui-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        const snap = await get(ref(db, `toko_ajuan/${btn.dataset.key}`));
+        if (!snap.exists()) throw new Error("Pengajuan tidak ditemukan.");
+        const data = snap.val() || {};
+        const { key, ...produk } = data;
+        await set(ref(db, `toko_produk/${btn.dataset.key}`), {
+          ...produk,
+          status: "disetujui",
+          diterapkanPada: Date.now()
+        });
+        await update(ref(db, `toko_ajuan/${btn.dataset.key}`), { status: "disetujui" });
+        tampilPesan("Produk disetujui dan tampil di /toko.", "sukses");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+
+  box.querySelectorAll(".tombol-tolak-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Tolak pengajuan ini? Penjual akan melihat status ditolak.")) return;
+      btn.disabled = true;
+      try {
+        await update(ref(db, `toko_ajuan/${btn.dataset.key}`), { status: "ditolak" });
+        tampilPesan("Pengajuan ditolak.", "info");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderProdukTokoOwner(daftar) {
+  const box = document.getElementById("daftar-produk-toko");
+  const count = document.getElementById("owner-count-produk-toko");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} produk tampil`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Belum ada produk yang tampil.</div>`;
+    return;
+  }
+  box.innerHTML = daftar.map(p => `
+    <div class="owner-staff-item toko-owner-item">
+      ${p.gambar ? `<img class="toko-thumb-owner" src="${esc(p.gambar)}" alt="" onerror="this.style.display='none'">` : ""}
+      <div class="owner-staff-main">
+        <strong>${esc(p.nama)}</strong>
+        <span class="owner-role-badge">${esc(p.kategori || "produk")}</span>
+        <small>${formatHargaToko(p.harga)} · oleh ${esc(p.username || p.uid || "kreator")}</small>
+      </div>
+      <div class="toko-owner-aksi">
+        <button type="button" class="tombol-hapus-admin tombol-hapus-toko" data-key="${esc(p.key)}"><i class="fa fa-trash"></i> Hapus</button>
+      </div>
+    </div>`).join("");
+
+  box.querySelectorAll(".tombol-hapus-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Hapus produk ini dari katalog publik?")) return;
+      btn.disabled = true;
+      try {
+        await remove(ref(db, `toko_produk/${btn.dataset.key}`));
+        await update(ref(db, `toko_ajuan/${btn.dataset.key}`), { status: "dihapus" });
+        tampilPesan("Produk dihapus dari katalog.", "info");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+async function muatTokoOwner() {
+  const boxA = document.getElementById("daftar-ajuan-toko");
+  const boxP = document.getElementById("daftar-produk-toko");
+  if (!boxA || !boxP) return;
+  try {
+    const [ajuanSnap, produkSnap] = await Promise.all([
+      get(ref(db, "toko_ajuan")),
+      get(ref(db, "toko_produk"))
+    ]);
+    const ajuan = objSnapToList(ajuanSnap);
+    const produk = objSnapToList(produkSnap);
+    const menunggu = ajuan
+      .filter(a => (a.status || "menunggu") === "menunggu")
+      .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
+    renderAjuanTokoOwner(menunggu);
+    renderProdukTokoOwner(produk.sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0)));
+  } catch (error) {
+    boxA.innerHTML = `<div class="admin-list-empty">Gagal memuat toko: ${esc(error.message)}</div>`;
+  }
+}
+
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "/profil"; return; }
 
@@ -715,6 +854,27 @@ onAuthStateChanged(auth, async user => {
       <div class="owner-section-title"><div><h3><i class="fa fa-flag"></i> Report / Laporan</h3><p>Laporan masalah addon dari pengguna.</p></div><button type="button" class="tombol-sekunder" id="muat-laporan-owner"><i class="fa fa-refresh"></i> Muat ulang</button></div>
       <div class="laporan-filter"><label for="filter-status-laporan">Status</label><select id="filter-status-laporan"><option value="semua">Semua laporan</option><option value="belum_ditinjau">Belum ditinjau</option><option value="sedang_diperiksa">Sedang diperiksa</option><option value="selesai">Selesai</option></select></div>
       <div id="daftar-laporan-owner" class="daftar-laporan-owner"><p class="statistik-kosong">Memuat laporan...</p></div>
+    </section>
+
+    <section class="owner-section-card owner-toko-card">
+      <div class="owner-section-title">
+        <div><h3><i class="fa fa-shopping-bag"></i> Toko — Pengajuan Produk</h3><p>Setujui produk kreator agar tampil di <b>/toko</b>. Produk yang disetujui disalin ke daftar publik.</p></div>
+        <button type="button" class="tombol-sekunder" id="muat-toko-owner"><i class="fa fa-refresh"></i> Muat ulang</button>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-hourglass-half"></i> Menunggu Persetujuan</h3><p>Pengajuan terbaru di atas. Pastikan karya orisinal dan kontak valid.</p></div>
+          <span class="admin-data-count" id="owner-count-ajuan-toko">Memuat…</span>
+        </div>
+        <div id="daftar-ajuan-toko" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-check-circle"></i> Produk Tampil di Toko</h3><p>Daftar produk yang sedang tampil di katalog publik.</p></div>
+          <span class="admin-data-count" id="owner-count-produk-toko">Memuat…</span>
+        </div>
+        <div id="daftar-produk-toko" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
+      </div>
     </section>
 
     <section class="owner-section-card owner-admin-card">
@@ -943,6 +1103,8 @@ onAuthStateChanged(auth, async user => {
   await muatDashboardStatistikOwner();
   await muatLaporanOwner();
   document.getElementById("muat-laporan-owner")?.addEventListener("click", muatLaporanOwner);
+  await muatTokoOwner();
+  document.getElementById("muat-toko-owner")?.addEventListener("click", muatTokoOwner);
   document.getElementById("filter-status-laporan")?.addEventListener("change", muatLaporanOwner);
   await muatAktivitasOwner();
   document.getElementById('muat-aktivitas-owner')?.addEventListener('click', muatAktivitasOwner);
