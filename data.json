@@ -4490,5 +4490,17 @@
     "ukuran": "5.54 KB",
     "tanggal unggah": "9 Desember 2026",
     "description": "By Yuki™"
+  },
+  "rpg_villager": {
+    "slug": "rpg_villager",
+    "nama file": "RPG Villager",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-11-6687b89e-aabb-4030-b3fc-949da0b2a2fc.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/RPG.Villager.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "4.11 MB",
+    "tanggal unggah": "11 Desember 2026",
+    "description": "Add-On RPG Villager membuat Desa Anda melawan!\n- Kelas Ksatria, Penyihir, Pemanah, dan Kavaleri Penduduk Desa Baru\n- Lengkapi, warnai, dan sesuaikan Unit Anda\n- 10 Bos untuk menguji kekuatanmu\n- 15+ Peningkatan Rune Unik\n- Struktur penjara bawah tanah yang dibuat secara acak dengan jarahan OP\nBergabunglah dengan RPG Villager dan kalahkan musuhmu!"
   }
 }
