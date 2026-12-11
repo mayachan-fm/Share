@@ -1337,7 +1337,7 @@ body {
     bottom: 0;
     height: var(--tinggi-nav-bawah);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: rgba(20, 20, 20, 0.98);
     border-top: 1px solid var(--batasGelap);
     z-index: 1100;
@@ -1362,6 +1362,13 @@ body {
 
 .nav-item i {
     font-size: 19px;
+}
+
+.nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .nav-item.aktif,
@@ -3941,3 +3948,28 @@ html.tema-neon .tombol-like-detail:hover, html.tema-emas .tombol-like-detail:hov
 .toko-owner-aksi button { font-size: 12px; padding: 8px 11px; border-radius: 9px; cursor: pointer; }
 .tombol-setujui-toko { background: var(--merahUtama); color: #fff; border: 0; }
 .tombol-hapus-toko { background: transparent; border: 1px solid var(--batasGelap); color: #ff6b62; }
+
+/* Tombol utama khusus halaman Toko (base .tombol-utama diatur di halaman lain) */
+.toko-form .tombol-utama,
+.produk-kosong .tombol-utama,
+.kartu-login-toko .tombol-utama {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--merahUtama);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter .18s ease, transform .18s ease;
+}
+.toko-form .tombol-utama:hover,
+.produk-kosong .tombol-utama:hover,
+.kartu-login-toko .tombol-utama:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.toko-form .tombol-utama:disabled { opacity: .6; cursor: not-allowed; transform: none; }
