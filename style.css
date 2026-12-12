@@ -3869,20 +3869,36 @@ html.tema-neon .tombol-like-detail:hover, html.tema-emas .tombol-like-detail:hov
     overflow: hidden;
 }
 .produk-meta { margin: 0; font-size: 11.5px; color: var(--tema-redup, #8f9a94); }
-.produk-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.produk-aksi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
 .tombol-kontak {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 12px;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 6px;
     border-radius: 10px;
-    font-size: 12.5px;
+    font-size: 10.5px;
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
 }
+.tombol-kontak i { font-size: 11px; }
+.tombol-kontak span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tombol-kontak-wa { background: #25d366; color: #0b3d1f; }
 .tombol-kontak-web { background: transparent; border: 1px solid var(--tema-batas, var(--batasGelap)); color: var(--tema-redup, #c8d2cc); }
 .tombol-kontak-web:hover { color: #fff; border-color: var(--merahUtama); }
+.tombol-kontak-salin {
+    background: rgba(255, 59, 48, .12);
+    border: 1px solid rgba(255, 59, 48, .45);
+    color: #ff9a93;
+}
+.tombol-kontak-salin:hover { background: var(--merahUtama); border-color: var(--merahUtama); color: #fff; }
+.tombol-kontak-salin.tersalin { background: rgba(37, 211, 102, .14); border-color: #25d366; color: #7bf0a8; }
+.kartu-produk.produk-dibagikan {
+    border-color: var(--merahUtama);
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, .32), 0 10px 24px rgba(0, 0, 0, .28);
+}
 .produk-kosong { text-align: center; padding: 34px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 .toko-form {

@@ -39,6 +39,38 @@ function linkSitus(url) {
     return u;
 }
 
+function urlProduk(kunci) {
+    const u = new URL("/toko", location.origin);
+    if (kunci) u.searchParams.set("p", kunci);
+    return u.toString();
+}
+
+async function salinTautanProduk(kunci, tombol) {
+    const url = urlProduk(kunci);
+    try {
+        await navigator.clipboard.writeText(url);
+    } catch (_) {
+        const kotak = document.createElement("textarea");
+        kotak.value = url;
+        kotak.style.position = "fixed";
+        kotak.style.opacity = "0";
+        document.body.appendChild(kotak);
+        kotak.select();
+        document.execCommand("copy");
+        kotak.remove();
+    }
+    const ikon = tombol.querySelector("i");
+    const teks = tombol.querySelector("span");
+    if (ikon) ikon.className = "fa fa-check";
+    if (teks) teks.textContent = "Tersalin!";
+    tombol.classList.add("tersalin");
+    setTimeout(() => {
+        if (ikon) ikon.className = "fa fa-copy";
+        if (teks) teks.textContent = "Salin Link";
+        tombol.classList.remove("tersalin");
+    }, 1800);
+}
+
 function labelKategoriToko(k) {
     return { skin: "SKIN", addon: "ADDON / MOD", texture: "TEXTURE PACK", peta: "PETA / WORLD", lainnya: "LAINNYA" }[k] || "PRODUK";
 }
@@ -95,11 +127,18 @@ async function muatProduk() {
         daftarProduk = Object.entries(data).map(([key, nilai]) => ({ key, ...nilai }))
             .filter((p) => p && p.nama)
             .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
-        renderProduk();
     } catch (error) {
+        // Jangan tampilkan error teknis ke pengunjung: katalog kosong dengan ajukan kreator.
         console.warn("Gagal memuat produk toko:", error);
-        wadah.innerHTML = `<div class="pesan-kosong"><i class="fa fa-exclamation-triangle"></i><p>Gagal memuat produk</p><span>Coba muat ulang halaman.</span></div>`;
+        daftarProduk = [];
     }
+    if (new URLSearchParams(location.search).get("p")) {
+        filterKategori = "semua";
+        document.querySelectorAll("#filter-kategori-toko .toko-chip").forEach((c) => {
+            c.classList.toggle("aktif", c.dataset.kategori === "semua");
+        });
+    }
+    renderProduk();
 }
 
 function renderProduk() {
@@ -126,7 +165,7 @@ function renderProduk() {
         const situs = linkSitus(p.situs);
         const pesanWa = `Halo, saya tertarik dengan produk "${p.nama}" di MC Addon Share.`;
         return `
-        <article class="kartu-produk" data-kategori="${escapeToko(p.kategori || "lainnya")}">
+        <article class="kartu-produk" data-produk-key="${escapeToko(p.key)}" data-kategori="${escapeToko(p.kategori || "lainnya")}">
             <div class="produk-gambar">
                 <span class="tipe-file">${labelKategoriToko(p.kategori)}</span>
                 <img src="${escapeToko(p.gambar || "")}" alt="${escapeToko(p.nama)}" loading="lazy" decoding="async"
@@ -138,12 +177,33 @@ function renderProduk() {
                 <p class="produk-deskripsi">${escapeToko(p.deskripsi || "")}</p>
                 <div class="produk-meta"><i class="fa fa-user-circle"></i> ${escapeToko(p.username || "Kreator")}</div>
                 <div class="produk-aksi">
-                    ${wa ? `<a class="tombol-kontak tombol-kontak-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(pesanWa)}" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> Pesan WA</a>` : ""}
-                    ${situs ? `<a class="tombol-kontak tombol-kontak-web" href="${escapeToko(situs)}" target="_blank" rel="noopener"><i class="fa fa-link"></i> Kunjungi Situs</a>` : ""}
+                    ${wa ? `<a class="tombol-kontak tombol-kontak-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(pesanWa)}" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i><span>Pesan WA</span></a>` : ""}
+                    ${situs ? `<a class="tombol-kontak tombol-kontak-web" href="${escapeToko(situs)}" target="_blank" rel="noopener"><i class="fa fa-link"></i><span>Kunjungi Situs</span></a>` : ""}
+                    <button type="button" class="tombol-kontak tombol-kontak-salin" data-salin="${escapeToko(p.key)}"><i class="fa fa-copy"></i><span>Salin Link</span></button>
                 </div>
             </div>
         </article>`;
     }).join("");
+    sorotProdukDariURL();
+}
+
+function sorotProdukDariURL() {
+    const kunci = new URLSearchParams(location.search).get("p");
+    if (!kunci) return;
+    const kartu = document.querySelector(`.kartu-produk[data-produk-key="${CSS.escape(kunci)}"]`);
+    if (!kartu) return;
+    kartu.classList.add("produk-dibagikan");
+    setTimeout(() => kartu.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+}
+
+function pasangAksiProduk() {
+    const wadah = document.getElementById("wadah-produk");
+    wadah?.addEventListener("click", async (event) => {
+        const tombol = event.target.closest(".tombol-kontak-salin");
+        if (!tombol) return;
+        event.preventDefault();
+        await salinTautanProduk(tombol.dataset.salin || "", tombol);
+    });
 }
 
 function pasangFilterProduk() {
@@ -207,7 +267,8 @@ async function muatAjuanSaya() {
             </div>`;
         }).join("");
     } catch (error) {
-        wadah.innerHTML = `<div class="admin-list-empty">Gagal memuat ajuan: ${escapeToko(error.message)}</div>`;
+        console.warn("Gagal memuat ajuan saya:", error);
+        wadah.innerHTML = `<div class="admin-list-empty">Belum ada pengajuan yang tercatat.</div>`;
     }
 }
 
@@ -265,7 +326,11 @@ function pasangFormProduk() {
             await muatAjuanSaya();
         } catch (error) {
             console.error("Gagal mengajukan produk:", error);
-            statusAjuan("Gagal mengirim pengajuan. Coba lagi nanti.", "error");
+            if (error && error.code === "PERMISSION_DENIED") {
+                statusAjuan("Belum bisa terkirim: aturan database Toko belum diaktifkan Owner.", "error");
+            } else {
+                statusAjuan("Gagal mengirim pengajuan. Coba lagi nanti.", "error");
+            }
         } finally {
             tombol.disabled = false;
             tombol.innerHTML = '<i class="fa fa-paper-plane"></i> Ajukan Produk';
@@ -284,5 +349,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pasangMenuToko();
     pasangFilterProduk();
     pasangFormProduk();
+    pasangAksiProduk();
     muatProduk();
 });
