@@ -4502,5 +4502,17 @@
     "ukuran": "4.11 MB",
     "tanggal unggah": "11 Desember 2026",
     "description": "Add-On RPG Villager membuat Desa Anda melawan!\n- Kelas Ksatria, Penyihir, Pemanah, dan Kavaleri Penduduk Desa Baru\n- Lengkapi, warnai, dan sesuaikan Unit Anda\n- 10 Bos untuk menguji kekuatanmu\n- 15+ Peningkatan Rune Unik\n- Struktur penjara bawah tanah yang dibuat secara acak dengan jarahan OP\nBergabunglah dengan RPG Villager dan kalahkan musuhmu!"
+  },
+  "breathe_addon": {
+    "slug": "breathe_addon",
+    "nama file": "Breathe Addon",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-15-d2edb80c-fd46-4bdc-b3d3-dc73b969f674.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Breathe.v1.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "25.5 MB",
+    "tanggal unggah": "15 Desember 2026",
+    "description": "Breathe membuat dunia Minecraft-mu terasa hidup. Lebih dari 100 fitur dan 800 detail, semuanya dalam satu add-on.\n\nBreathe membuat dunia Minecraft-mu terasa hidup.\n\nOmbak, angin, cuaca, awan kustom, tanaman interaktif, kehidupan air, makhluk, dan lebih dari 800 suara, semuanya dalam satu add-on."
   }
 }
