@@ -112,9 +112,9 @@ const PETA_SELECTOR = [
     ["#tombol-download-gate, .tombol-unduh, .artikel-download-lanjut, .iklan-tombol-cek", "unduh"],
     ["#tombol-like-detail, .tombol-like", "suka"],
     [".tombol-bagi-detail, .tombol-bagi", "salin"],
-    ["#tombol-kirim, .tombol-kirim-reply, .form-laporan-addon button[type='submit']", "kirim"],
+    ["#tombol-kirim, .tombol-kirim-reply, .form-laporan-addon button[type='submit'], #tombol-kirim-lapor", "kirim"],
     [".tombol-cari, .btn-kategori, .tab-top, .tombol-paginasi, .tombol-lanjut-pilihan, .populer-tab-btn, .toko-chip", "umum"],
-    [".tombol-akun, .tombol-sekunder, .tombol-logout, .tombol-share, .nav-item, .menu-toko-btn, .menu-toko-item, .tombol-kontak", "umum"],
+    [".tombol-akun, .tombol-sekunder, .tombol-logout, .tombol-share, .nav-item, .menu-toko-btn, .menu-toko-item, .tombol-kontak, .produk-lapor-btn", "umum"],
     [".tombol-kembali, .login-tutup", "kembali"]
 ];
 

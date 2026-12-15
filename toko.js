@@ -75,6 +75,14 @@ function labelKategoriToko(k) {
     return { skin: "SKIN", addon: "ADDON / MOD", texture: "TEXTURE PACK", peta: "PETA / WORLD", lainnya: "LAINNYA" }[k] || "PRODUK";
 }
 
+const ALASAN_LAPORAN_TOKO = {
+    palsu: "Produk palsu / bukan karya asli",
+    penipuan: "Penipuan / pembayaran tidak jelas",
+    gambar: "Gambar curian atau tidak sesuai",
+    harga: "Harga berlebihan / janji tidak sesuai",
+    lain: "Masalah lainnya"
+};
+
 function tampilkanToast(id) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -125,7 +133,7 @@ async function muatProduk() {
         const snap = await get(ref(db, "toko_produk"));
         const data = snap.exists() ? snap.val() : {};
         daftarProduk = Object.entries(data).map(([key, nilai]) => ({ key, ...nilai }))
-            .filter((p) => p && p.nama)
+            .filter((p) => p && p.nama && !p.diblokir)
             .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
     } catch (error) {
         // Jangan tampilkan error teknis ke pengunjung: katalog kosong dengan ajukan kreator.
@@ -181,6 +189,7 @@ function renderProduk() {
                     ${situs ? `<a class="tombol-kontak tombol-kontak-web" href="${escapeToko(situs)}" target="_blank" rel="noopener"><i class="fa fa-link"></i><span>Kunjungi Situs</span></a>` : ""}
                     <button type="button" class="tombol-kontak tombol-kontak-salin" data-salin="${escapeToko(p.key)}"><i class="fa fa-copy"></i><span>Salin Link</span></button>
                 </div>
+                <button type="button" class="produk-lapor-btn" data-lapor="${escapeToko(p.key)}"><i class="fa fa-flag"></i> Laporkan</button>
             </div>
         </article>`;
     }).join("");
@@ -199,10 +208,113 @@ function sorotProdukDariURL() {
 function pasangAksiProduk() {
     const wadah = document.getElementById("wadah-produk");
     wadah?.addEventListener("click", async (event) => {
-        const tombol = event.target.closest(".tombol-kontak-salin");
-        if (!tombol) return;
+        const tombolSalin = event.target.closest(".tombol-kontak-salin");
+        if (tombolSalin) {
+            event.preventDefault();
+            await salinTautanProduk(tombolSalin.dataset.salin || "", tombolSalin);
+            return;
+        }
+        const tombolLapor = event.target.closest(".produk-lapor-btn");
+        if (tombolLapor) {
+            event.preventDefault();
+            bukaModalLapor(tombolLapor.dataset.lapor || "");
+        }
+    });
+}
+
+// ---------- LAPORAN PRODUK ----------
+let produkLaporKunci = "";
+
+function bukaModalLapor(kunci) {
+    const modal = document.getElementById("modal-lapor-produk");
+    if (!modal) return;
+    const produk = daftarProduk.find((p) => p.key === kunci);
+    if (!produk) return;
+    produkLaporKunci = kunci;
+    const guest = document.getElementById("lapor-tamu");
+    const form = document.getElementById("form-lapor-produk");
+    const judul = document.getElementById("lapor-judul-produk");
+    const status = document.getElementById("status-lapor-produk");
+    if (judul) {
+        judul.hidden = false;
+        judul.textContent = produk.nama;
+    }
+    if (status) { status.style.display = "none"; status.className = "owner-pesan info"; status.textContent = ""; }
+    if (guest) guest.hidden = !!penggunaToko;
+    if (form) form.hidden = !penggunaToko;
+    modal.hidden = false;
+    document.body.classList.add("modal-lapor-terbuka");
+}
+
+function tutupModalLapor() {
+    const modal = document.getElementById("modal-lapor-produk");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove("modal-lapor-terbuka");
+    const form = document.getElementById("form-lapor-produk");
+    form?.reset();
+    produkLaporKunci = "";
+}
+
+function pasangModalLapor() {
+    const modal = document.getElementById("modal-lapor-produk");
+    modal?.addEventListener("click", (event) => {
+        if (event.target === modal) tutupModalLapor();
+    });
+    document.querySelectorAll("[data-tutup-lapor]").forEach((btn) => {
+        btn.addEventListener("click", tutupModalLapor);
+    });
+    const form = document.getElementById("form-lapor-produk");
+    form?.addEventListener("submit", async (event) => {
         event.preventDefault();
-        await salinTautanProduk(tombol.dataset.salin || "", tombol);
+        if (!penggunaToko) return;
+        const produk = daftarProduk.find((p) => p.key === produkLaporKunci);
+        if (!produk) return;
+        const alasan = document.getElementById("lapor-alasan")?.value || "lain";
+        const catatan = document.getElementById("lapor-catatan")?.value.trim() || "";
+        const status = document.getElementById("status-lapor-produk");
+        const tombol = document.getElementById("tombol-kirim-lapor");
+        tombol.disabled = true;
+        tombol.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim…';
+        try {
+            const usernamePelapor = (penggunaToko.email || "").split("@")[0] || penggunaToko.displayName || "Pengguna";
+            const baruRef = push(ref(db, "toko_laporan"));
+            await set(baruRef, {
+                produkKey: produk.key,
+                produkNama: produk.nama,
+                produkKategori: produk.kategori || "lainnya",
+                produkHarga: Number(produk.harga) || 0,
+                produkGambar: produk.gambar || "",
+                penjual: produk.username || "",
+                wa: produk.wa || "",
+                situs: produk.situs || "",
+                uid: penggunaToko.uid,
+                usernamePelapor,
+                alasan,
+                alasanTeks: ALASAN_LAPORAN_TOKO[alasan] || ALASAN_LAPORAN_TOKO.lain,
+                catatan,
+                status: "menunggu",
+                waktu: Date.now()
+            });
+            if (status) {
+                status.style.display = "block";
+                status.className = "owner-pesan sukses";
+                status.textContent = "Laporan terkirim. Owner akan meninjau produk ini.";
+            }
+            setTimeout(tutupModalLapor, 950);
+        } catch (error) {
+            console.error("Gagal mengirim laporan produk:", error);
+            if (status) {
+                status.style.display = "block";
+                status.className = "owner-pesan error";
+                status.textContent = error?.code === "PERMISSION_DENIED"
+                    ? "Aturan database laporan belum diaktifkan Owner."
+                    : "Gagal mengirim laporan. Coba lagi nanti.";
+            }
+        } finally {
+            tombol.disabled = false;
+            tombol.innerHTML = '<i class="fa fa-flag"></i> Kirim Laporan';
+        }
     });
 }
 
@@ -350,5 +462,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pasangFilterProduk();
     pasangFormProduk();
     pasangAksiProduk();
+    pasangModalLapor();
     muatProduk();
 });

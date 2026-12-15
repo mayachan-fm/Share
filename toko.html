@@ -181,6 +181,39 @@
     <a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
 </nav>
 
+<div id="modal-lapor-produk" class="modal-lapor-overlay" hidden>
+    <div class="modal-lapor-box" role="dialog" aria-modal="true" aria-labelledby="lapor-judul">
+        <button type="button" class="modal-lapor-tutup" data-tutup-lapor aria-label="Tutup laporan"><i class="fa fa-times"></i></button>
+        <h3 id="lapor-judul"><i class="fa fa-flag"></i> Laporkan Produk</h3>
+        <p id="lapor-judul-produk" class="lapor-produk-nama" hidden></p>
+        <p class="modal-lapor-sub">Laporkan kalau produk terlihat palsu, menipu, atau tidak sesuai. Owner akan meninjau dan memblokir produk yang terbukti melanggar.</p>
+        <div id="lapor-tamu" class="lapor-guest-box" hidden>
+            <i class="fa fa-user-circle"></i>
+            <p>Silakan login terlebih dahulu sebelum mengirim laporan.</p>
+            <a href="/profil" class="tombol-utama tombol-akun">Ke Halaman Login</a>
+        </div>
+        <form id="form-lapor-produk" class="modal-lapor-form" hidden>
+            <label>Alasan laporan
+                <select id="lapor-alasan" required>
+                    <option value="palsu">Produk palsu / bukan karya asli</option>
+                    <option value="penipuan">Penipuan / pembayaran tidak jelas</option>
+                    <option value="gambar">Gambar curian atau tidak sesuai</option>
+                    <option value="harga">Harga berlebihan / janji tidak sesuai</option>
+                    <option value="lain">Masalah lainnya</option>
+                </select>
+            </label>
+            <label>Catatan (opsional)
+                <textarea id="lapor-catatan" maxlength="500" rows="3" placeholder="Jelaskan singkat masalah atau buktinya..."></textarea>
+            </label>
+            <div id="status-lapor-produk" class="owner-pesan info" role="alert" style="display:none;"></div>
+            <div class="modal-lapor-aksi">
+                <button type="button" class="tombol-sekunder" data-tutup-lapor>Batal</button>
+                <button type="submit" class="tombol-utama" id="tombol-kirim-lapor"><i class="fa fa-flag"></i> Kirim Laporan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="notif-toko" class="notifikasi">✅ Pengajuan terkirim, menunggu persetujuan Owner.</div>
 
 <script type="module" src="suara.js"></script>

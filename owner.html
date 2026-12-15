@@ -790,22 +790,154 @@ function renderProdukTokoOwner(daftar) {
   });
 }
 
+function renderLaporanTokoOwner(daftar) {
+  const box = document.getElementById("daftar-laporan-toko");
+  const count = document.getElementById("owner-count-laporan-toko");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} laporan`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Belum ada laporan produk.</div>`;
+    return;
+  }
+  const statusMap = {
+    menunggu: ["Menunggu ditinjau", "badge-menunggu"],
+    ditindak: ["Diblokir", "badge-tolak"],
+    diabaikan: ["Diabaikan", "badge-setuju"]
+  };
+  box.innerHTML = daftar.map(r => {
+    const [teks, kelas] = statusMap[r.status || "menunggu"] || statusMap.menunggu;
+    return `
+    <div class="toko-report-item">
+      <div class="toko-report-top">
+        <div>
+          <strong>${esc(r.produkNama || "Produk tanpa nama")}</strong>
+          <span class="badge-status-toko ${kelas}">${teks}</span>
+        </div>
+        <small class="toko-report-meta">${esc(r.alasanTeks || r.alasan || "Laporan produk")}<br>oleh ${esc(r.usernamePelapor || r.uid || "pengguna")} · ${waktu(r.waktu)}</small>
+      </div>
+      ${r.catatan ? `<p class="toko-report-note">${esc(r.catatan)}</p>` : ""}
+      <small class="toko-report-meta">Penjual: ${esc(r.penjual || "-")} · WA: ${esc(r.wa || "-")} · Situs: ${esc(r.situs || "-")}</small>
+      <div class="toko-report-aksi">
+        ${r.status !== "ditindak" ? `<button type="button" class="tombol-blokir-toko" data-laporan="${esc(r.key)}" data-produk="${esc(r.produkKey || r.key)}" data-alasan="${esc(r.alasanTeks || r.alasan || "Laporan produk")}"><i class="fa fa-ban"></i> Blokir Produk</button>` : ""}
+        ${r.status === "menunggu" ? `<button type="button" class="tombol-abaikan-toko" data-abaikan="${esc(r.key)}"><i class="fa fa-eye-slash"></i> Abaikan</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll(".tombol-blokir-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Blokir produk ini? Produk langsung disembunyikan dari katalog publik.")) return;
+      btn.disabled = true;
+      try {
+        const produkKey = btn.dataset.produk;
+        await update(ref(db, `toko_produk/${produkKey}`), {
+          diblokir: true,
+          blokirAlasan: btn.dataset.alasan || "Laporan produk",
+          blokirOleh: auth.currentUser?.uid || "owner",
+          blokirPada: Date.now()
+        });
+        if (btn.dataset.laporan) {
+          await update(ref(db, `toko_laporan/${btn.dataset.laporan}`), { status: "ditindak", ditindakPada: Date.now() });
+        }
+        await update(ref(db, `toko_ajuan/${produkKey}`), { status: "diblokir" });
+        tampilPesan("Produk diblokir dan disembunyikan dari katalog.", "error");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+
+  box.querySelectorAll(".tombol-abaikan-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await update(ref(db, `toko_laporan/${btn.dataset.abaikan}`), { status: "diabaikan", diabaikanPada: Date.now() });
+        tampilPesan("Laporan ditandai diabaikan.", "info");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderBlokirTokoOwner(daftar) {
+  const box = document.getElementById("daftar-blokir-toko");
+  const count = document.getElementById("owner-count-blokir-toko");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} diblokir`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Belum ada produk diblokir.</div>`;
+    return;
+  }
+  box.innerHTML = daftar.map(p => `
+    <div class="toko-blokir-item">
+      <div class="toko-blokir-top">
+        <div>
+          <strong>${esc(p.nama)}</strong>
+          <small class="toko-report-meta">${formatHargaToko(p.harga)} · oleh ${esc(p.username || p.uid || "kreator")}<br>Diblokir: ${waktu(p.blokirPada)} · ${esc(p.blokirAlasan || "Melanggar syarat toko")}</small>
+        </div>
+        <span class="badge-status-toko badge-tolak">Diblokir</span>
+      </div>
+      <div class="toko-blokir-aksi">
+        <button type="button" class="tombol-pulihkan-toko" data-key="${esc(p.key)}"><i class="fa fa-unlock"></i> Pulihkan Produk</button>
+      </div>
+    </div>`).join("");
+
+  box.querySelectorAll(".tombol-pulihkan-toko").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Pulihkan produk ini? Produk akan tampil kembali di katalog.")) return;
+      btn.disabled = true;
+      try {
+        await update(ref(db, `toko_produk/${btn.dataset.key}`), {
+          diblokir: false,
+          blokirAlasan: null,
+          blokirOleh: null,
+          blokirPada: null,
+          dibukaPada: Date.now()
+        });
+        await update(ref(db, `toko_ajuan/${btn.dataset.key}`), { status: "disetujui" });
+        tampilPesan("Produk dipulihkan dan tampil di katalog.", "sukses");
+        await muatTokoOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
 async function muatTokoOwner() {
   const boxA = document.getElementById("daftar-ajuan-toko");
   const boxP = document.getElementById("daftar-produk-toko");
-  if (!boxA || !boxP) return;
+  const boxL = document.getElementById("daftar-laporan-toko");
+  const boxB = document.getElementById("daftar-blokir-toko");
+  if (!boxA || !boxP || !boxL || !boxB) return;
   try {
-    const [ajuanSnap, produkSnap] = await Promise.all([
+    const [ajuanSnap, produkSnap, laporanSnap] = await Promise.all([
       get(ref(db, "toko_ajuan")),
-      get(ref(db, "toko_produk"))
+      get(ref(db, "toko_produk")),
+      get(ref(db, "toko_laporan"))
     ]);
     const ajuan = objSnapToList(ajuanSnap);
-    const produk = objSnapToList(produkSnap);
+    const produkSemua = objSnapToList(produkSnap);
+    const laporan = objSnapToList(laporanSnap);
     const menunggu = ajuan
       .filter(a => (a.status || "menunggu") === "menunggu")
       .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
+    const produkTampil = produkSemua
+      .filter(p => !p.diblokir)
+      .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
+    const produkBlokir = produkSemua
+      .filter(p => p.diblokir)
+      .sort((a, b) => Number(b.blokirPada || 0) - Number(a.blokirPada || 0));
     renderAjuanTokoOwner(menunggu);
-    renderProdukTokoOwner(produk.sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0)));
+    renderProdukTokoOwner(produkTampil);
+    renderLaporanTokoOwner(laporan.sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0)));
+    renderBlokirTokoOwner(produkBlokir);
   } catch (error) {
     boxA.innerHTML = `<div class="admin-list-empty">Gagal memuat toko: ${esc(error.message)}</div>`;
   }
@@ -874,6 +1006,20 @@ onAuthStateChanged(auth, async user => {
           <span class="admin-data-count" id="owner-count-produk-toko">Memuat…</span>
         </div>
         <div id="daftar-produk-toko" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-flag"></i> Laporan Produk</h3><p>Laporkan penipuan, produk palsu, gambar curian, atau masalah lain. Blokir untuk menyembunyikan produk dari katalog.</p></div>
+          <span class="admin-data-count" id="owner-count-laporan-toko">Memuat…</span>
+        </div>
+        <div id="daftar-laporan-toko" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-ban"></i> Produk Diblokir</h3><p>Produk yang disembunyikan karena laporan terbukti. Pulihkan kalau sudah diperbaiki.</p></div>
+          <span class="admin-data-count" id="owner-count-blokir-toko">Memuat…</span>
+        </div>
+        <div id="daftar-blokir-toko" class="owner-daftar-staf"><div class="admin-list-empty">Belum ada produk diblokir.</div></div>
       </div>
     </section>
 

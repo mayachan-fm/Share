@@ -3899,6 +3899,100 @@ html.tema-neon .tombol-like-detail:hover, html.tema-emas .tombol-like-detail:hov
     border-color: var(--merahUtama);
     box-shadow: 0 0 0 2px rgba(255, 59, 48, .32), 0 10px 24px rgba(0, 0, 0, .28);
 }
+
+.produk-lapor-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid rgba(255, 59, 48, .28);
+    color: #ff8580;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.produk-lapor-btn:hover { background: rgba(255, 59, 48, .10); border-color: rgba(255, 59, 48, .55); color: #fff; }
+
+.modal-lapor-overlay[hidden] { display: none; }
+.modal-lapor-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    background: rgba(0, 0, 0, .62);
+    backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+.modal-lapor-box {
+    position: relative;
+    width: min(460px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    border-radius: 18px;
+    border: 1px solid var(--tema-batas, var(--batasGelap));
+    background: var(--tema-kartu, var(--gelapKartu));
+    padding: 20px 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+}
+.modal-lapor-tutup {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--tema-batas, var(--batasGelap));
+    background: transparent;
+    color: var(--teksAbu);
+    cursor: pointer;
+}
+.modal-lapor-box h3 { margin: 0 34px 8px 0; font-size: 18px; }
+.lapor-produk-nama { margin: 0 0 8px; font-size: 13px; color: var(--merahUtama); font-weight: 700; overflow-wrap: anywhere; }
+.modal-lapor-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--teksAbu); line-height: 1.55; }
+.lapor-guest-box { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 12px 0; }
+.modal-lapor-form label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+.modal-lapor-form select,
+.modal-lapor-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 7px;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid var(--tema-batas, var(--batasGelap));
+    background: rgba(0, 0, 0, .22);
+    color: inherit;
+    font: inherit;
+}
+.modal-lapor-form textarea { resize: vertical; min-height: 92px; }
+.modal-lapor-aksi { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+body.modal-lapor-terbuka { overflow: hidden; }
+
+.toko-report-item,
+.toko-blokir-item {
+    padding: 13px;
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 12px;
+    background: rgba(127, 127, 127, .045);
+    display: grid;
+    gap: 8px;
+}
+.toko-report-top,
+.toko-blokir-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.toko-report-meta { font-size: 11.5px; color: var(--teksAbu); line-height: 1.5; }
+.toko-report-note { margin: 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.toko-report-aksi,
+.toko-blokir-aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+.tombol-blokir-toko { background: rgba(255, 59, 48, .13); color: #ff7b74; border: 1px solid rgba(255, 59, 48, .35); border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tombol-abaikan-toko { background: transparent; color: var(--teksAbu); border: 1px solid var(--batasGelap); border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tombol-pulihkan-toko { background: rgba(52, 199, 89, .13); color: #63e68d; border: 1px solid rgba(52, 199, 89, .35); border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .produk-kosong { text-align: center; padding: 34px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 .toko-form {
