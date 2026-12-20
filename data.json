@@ -1421,13 +1421,13 @@
     "nama file": "Effortless Building",
     "type file": "Addon",
     "kategori": "addon",
-    "link gambar": "https://cdn.phototourl.com/free/2026-08-06-6cf51499-a57d-428a-bffe-8336227ee931.png",
-    "link download": "https://files.catbox.moe/rv58pb.mcaddon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-20-4c5c049f-e903-4253-a73e-b6ebeeb73f02.webp",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Effortless.Building.mcaddon",
     "versi mc": "1.26+",
     "ukuran": "636 KB",
     "tanggal unggah": "6 Agustus 2026",
-    "tanggal diperbarui": "6 Agustus 2026",
-    "description": "Effortless Building adalah add-on Bedrock yang terinspirasi oleh mod Java ikonik dengan nama yang sama karya Requioss. Alih-alih menempatkan blok satu per satu, Anda memilih mode pembangunan, mengklik dua atau tiga kali, dan seluruh struktur akan muncul: garis, dinding, lantai, bola, kerucut, tanjakan diagonal, dan banyak lagi, semuanya sambil menggunakan blok yang tepat dari inventaris survival Anda. v4 adalah rilis yang berfokus pada performa yang dibangun berdasarkan satu ide: pratinjau seharusnya tidak pernah mengurangi frame rate Anda. Ini menambahkan Deferred Shape Calculation, sistem pratinjau yang akhirnya menghormati pengaturan kualitas Anda dengan tepat, pembacaan tick-rate langsung saat Anda membangun, dan Setup Wizard saat pertama kali bergabung yang menyesuaikan add-on dengan perangkat Anda."
+    "description": "Effortless Building adalah add-on Bedrock yang terinspirasi oleh mod Java ikonik dengan nama yang sama karya Requioss. Alih-alih menempatkan blok satu per satu, Anda memilih mode pembangunan, mengklik dua atau tiga kali, dan seluruh struktur akan muncul: garis, dinding, lantai, bola, kerucut, tanjakan diagonal, dan banyak lagi, semuanya sambil menggunakan blok yang tepat dari inventaris survival Anda. v4 adalah rilis yang berfokus pada performa yang dibangun berdasarkan satu ide: pratinjau seharusnya tidak pernah mengurangi frame rate Anda. Ini menambahkan Deferred Shape Calculation, sistem pratinjau yang akhirnya menghormati pengaturan kualitas Anda dengan tepat, pembacaan tick-rate langsung saat Anda membangun, dan Setup Wizard saat pertama kali bergabung yang menyesuaikan add-on dengan perangkat Anda.",
+    "tanggal diperbarui": "20 Desember 2026"
   },
   "honda_vrx400": {
     "slug": "honda_vrx400",
