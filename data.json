@@ -4514,5 +4514,17 @@
     "ukuran": "25.5 MB",
     "tanggal unggah": "15 Desember 2026",
     "description": "Breathe membuat dunia Minecraft-mu terasa hidup. Lebih dari 100 fitur dan 800 detail, semuanya dalam satu add-on.\n\nBreathe membuat dunia Minecraft-mu terasa hidup.\n\nOmbak, angin, cuaca, awan kustom, tanaman interaktif, kehidupan air, makhluk, dan lebih dari 800 suara, semuanya dalam satu add-on."
+  },
+  "crafteable_bunkers": {
+    "slug": "crafteable_bunkers",
+    "nama file": "Crafteable Bunkers",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-20-826786b0-0bcc-4198-9054-a8470dc066fe.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Crafteable.Bunkers.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "13.66 MB",
+    "tanggal unggah": "20 Desember 2026",
+    "description": "Apa yang tersembunyi di bawah permukaan? Bangun bunker bawah tanah rahasia Anda sendiri dan sembunyikan dari dunia luar! Temukan berbagai ruangan, hubungkan sesuai keinginan Anda, dan kembangkan semakin dalam di bawah tanah.\n\nRuang rahasia yang berbeda untuk dijelajahi\nBanyak pintu masuk\nLift khusus untuk bepergian antar level yang berbeda.\nRoom Configurator — buat tata letak bunker Anda sendiri"
   }
 }
