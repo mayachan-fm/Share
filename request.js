@@ -84,16 +84,22 @@ function renderRequest() {
     wadah.innerHTML = daftarRequest.map((r) => {
         const gambar = amankanUrl(r.gambar);
         const file = amankanUrl(r.file);
+        const langsung = r.jenis === "langsung";
         return `
-        <article class="kartu-request">
+        <article class="kartu-request ${langsung ? "request-langsung" : "request-biasa"}">
             ${gambar ? `<img class="request-gambar" src="${escapeRequest(gambar)}" alt="${escapeRequest(r.nama)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
             <div class="request-isi">
                 <h3>${escapeRequest(r.nama)}</h3>
-                ${r.ukuran ? `<span class="request-ukuran"><i class="fa fa-database"></i> ${escapeRequest(r.ukuran)}</span>` : ""}
+                <div class="request-tanda">
+                    <span class="request-jenis ${langsung ? "jenis-langsung" : "jenis-biasa"}">
+                        <i class="fa ${langsung ? "fa-bolt" : "fa-lightbulb-o"}"></i> ${langsung ? "Request Langsung" : "Ide Request"}
+                    </span>
+                    ${r.ukuran ? `<span class="request-ukuran"><i class="fa fa-database"></i> ${escapeRequest(r.ukuran)}</span>` : ""}
+                </div>
                 <p class="request-deskripsi">${escapeRequest(r.deskripsi || "")}</p>
                 <div class="request-meta">
                     <span><i class="fa fa-user-circle"></i> ${escapeRequest(r.username || "Pengguna")}</span>
-                    ${file ? `<a href="${escapeRequest(file)}" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> Referensi</a>` : ""}
+                    ${file ? `<a class="request-link-file" href="${escapeRequest(file)}" target="_blank" rel="noopener"><i class="fa fa-download"></i> Unduh File</a>` : ""}
                 </div>
             </div>
         </article>`;
@@ -136,13 +142,14 @@ async function muatRequestSaya() {
             return;
         }
         const labelStatus = { menunggu: ["Menunggu persetujuan", "badge-menunggu"], disetujui: ["Disetujui", "badge-setuju"], ditolak: ["Ditolak", "badge-tolak"], dihapus: ["Dihapus", "badge-tolak"] };
+        const labelJenis = { biasa: "Ide Request", langsung: "Request Langsung" };
         wadah.innerHTML = daftar.map((r) => {
             const [teks, kelas] = labelStatus[r.status || "menunggu"] || labelStatus.menunggu;
             return `
             <div class="ajuan-saya-item">
                 <div class="ajuan-saya-info">
                     <strong>${escapeRequest(r.nama)}</strong>
-                    <small>${escapeRequest((r.deskripsi || "").slice(0, 90))}${(r.deskripsi || "").length > 90 ? "…" : ""}</small>
+                    <small>${escapeRequest(labelJenis[r.jenis] || labelJenis.biasa)} · ${escapeRequest((r.deskripsi || "").slice(0, 80))}${(r.deskripsi || "").length > 80 ? "…" : ""}</small>
                     <span class="badge-status-toko ${kelas}">${teks}</span>
                 </div>
             </div>`;
@@ -168,6 +175,7 @@ function pasangFormRequest() {
             return;
         }
         const ambil = (id) => document.getElementById(id);
+        const jenis = ambil("jenis-request").value || "biasa";
         const nama = ambil("nama-request").value.trim();
         const gambar = amankanUrl(ambil("gambar-request").value);
         const file = amankanUrl(ambil("file-request").value);
@@ -178,6 +186,10 @@ function pasangFormRequest() {
             statusRequest("Lengkapi nama item dan deskripsi permintaan.", "error");
             return;
         }
+        if (jenis === "langsung" && !file) {
+            statusRequest("Request langsung wajib menyertakan link file addon/skin.", "error");
+            return;
+        }
 
         const tombol = document.getElementById("tombol-kirim-request");
         tombol.disabled = true;
@@ -186,7 +198,7 @@ function pasangFormRequest() {
             const username = (penggunaRequest.email || "").split("@")[0] || penggunaRequest.displayName || "Pengguna";
             const baruRef = push(ref(db, "request_ajuan"));
             await set(baruRef, {
-                nama, gambar, file, deskripsi, ukuran,
+                jenis, nama, gambar, file, deskripsi, ukuran,
                 uid: penggunaRequest.uid,
                 username,
                 status: "menunggu",

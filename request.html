@@ -51,15 +51,17 @@
             <button type="button" class="toko-chip request-tab-btn" data-tab="lengkap">Request Lengkap</button>
         </div>
 
-        <!-- ===== TAB: REQUEST BISA (daftar) ===== -->
+        <!-- ===== TAB: REQUEST BISA (daftar permintaan ide) ===== -->
         <section id="tab-bisa" class="toko-view">
+            <p class="toko-catatan"><i class="fa fa-info-circle"></i><span>Daftar addon yang diinginkan pengguna tapi <b>belum ada</b> di web ini. Owner akan mencarikan atau membuatnya.</span></p>
             <div class="daftar-request" id="daftar-request">
                 <div class="pesan-kosong"><i class="fa fa-spinner fa-spin"></i><p>Memuat request…</p></div>
             </div>
         </section>
 
-        <!-- ===== TAB: REQUEST LENGKAP (form) ===== -->
+        <!-- ===== TAB: REQUEST LENGKAP (pengiriman bahan langsung) ===== -->
         <section id="tab-lengkap" class="toko-view" hidden>
+            <p class="toko-catatan"><i class="fa fa-bolt"></i><span>Sudah punya addon/skin yang layak dibagikan? Tempelkan <b>link file</b> dan <b>link gambar</b> di sini. Owner akan memeriksa lalu memasukkannya ke katalog.</span></p>
             <div id="request-gate" class="kartu-login-toko" hidden>
                 <i class="fa fa-user-circle"></i>
                 <h3>Login diperlukan</h3>
@@ -68,6 +70,12 @@
             </div>
 
             <form id="form-request" class="toko-form" autocomplete="off" hidden>
+                <label>Jenis request
+                    <select id="jenis-request" required>
+                        <option value="biasa">Saya cuma ingin minta (belum punya file)</option>
+                        <option value="langsung">Saya punya link filenya (request langsung)</option>
+                    </select>
+                </label>
                 <label>Nama item yang direquest
                     <input id="nama-request" type="text" required maxlength="80" placeholder="mis. Addon Pet Naga">
                 </label>
@@ -76,7 +84,7 @@
                         <input id="gambar-request" type="url" maxlength="300" placeholder="https://... (contoh tampilan/referensi)">
                     </label>
                     <label>Link addon / file (opsional)
-                        <input id="file-request" type="url" maxlength="300" placeholder="https://... (referensi atau file pendukung)">
+                        <input id="file-request" type="url" maxlength="300" placeholder="https://... (wajib untuk request langsung)">
                     </label>
                 </div>
                 <label>Deskripsi / permintaan
@@ -86,7 +94,7 @@
                 <label>Ukuran (opsional)
                     <input id="ukuran-request" type="text" maxlength="40" placeholder="mis. 5 MB / 20x20 / 1.20.x">
                 </label>
-                <p class="toko-catatan"><i class="fa fa-info-circle"></i> Request hanya tampil di daftar setelah disetujui Owner. Link gambar/file membantu Owner memahami requestmu.</p>
+                <p class="toko-catatan"><i class="fa fa-info-circle"></i><span>Request biasa = ide untuk Owner dicarikan. Request langsung = kamu punya file dan Owner akan memasukkannya ke katalog. Semua request tetap direview Owner.</span></p>
                 <button type="submit" class="tombol-utama tombol-kirim" id="tombol-kirim-request"><i class="fa fa-paper-plane"></i> Kirim Request</button>
                 <div id="status-request" class="owner-pesan info" role="alert" style="display:none;margin-top:12px;"></div>
             </form>

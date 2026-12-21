@@ -910,29 +910,44 @@ function renderBlokirTokoOwner(daftar) {
   });
 }
 
+function amankanUrlOwner(url) {
+  const u = String(url || "").trim();
+  return /^https?:\/\//i.test(u) ? u : "";
+}
+
 function renderRequestOwner(daftar) {
   const box = document.getElementById("daftar-request-owner");
-  const count = document.getElementById("owner-count-request");
-  if (!box || !count) return;
+  const count = document.getElementById("owner-count-request");  if (!box || !count) return;
   count.textContent = `${daftar.length} request`;
   if (!daftar.length) {
     box.innerHTML = `<div class="admin-list-empty">Belum ada request yang menunggu.</div>`;
     return;
   }
-  box.innerHTML = daftar.map(r => `
+  const labelJenis = { biasa: "Ide Request", langsung: "Request Langsung" };
+  box.innerHTML = daftar.map(r => {
+    const gambar = amankanUrlOwner(r.gambar);
+    const file = amankanUrlOwner(r.file);
+    const langsung = r.jenis === "langsung";
+    return `
     <div class="owner-staff-item toko-owner-item">
-      ${r.gambar ? `<img class="toko-thumb-owner" src="${esc(r.gambar)}" alt="" onerror="this.style.display='none'">` : ""}
+      ${gambar ? `<img class="toko-thumb-owner" src="${esc(gambar)}" alt="" onerror="this.style.display='none'">` : ""}
       <div class="owner-staff-main">
         <strong>${esc(r.nama)}</strong>
+        <span class="owner-role-badge">${labelJenis[r.jenis] || labelJenis.biasa}</span>
         ${r.ukuran ? `<span class="owner-role-badge">${esc(r.ukuran)}</span>` : ""}
         <small class="toko-owner-deskripsi">${esc(r.deskripsi || "")}</small>
-        <small>oleh ${esc(r.username || r.uid || "pengguna")} · Gambar: ${esc(r.gambar || "-")} · File: ${esc(r.file || "-")}</small>
+        <small>oleh ${esc(r.username || r.uid || "pengguna")}</small>
+        <div class="request-owner-links">
+          ${file ? `<a class="tombol-unduh request-tombol-file" href="${esc(file)}" target="_blank" rel="noopener"><i class="fa fa-download"></i> Unduh File</a>` : `<small class="request-tanpa-file">Tanpa file</small>`}
+          ${gambar ? `<a class="tombol-sekunder request-tombol-file" href="${esc(gambar)}" target="_blank" rel="noopener"><i class="fa fa-picture-o"></i> Lihat Gambar</a>` : ""}
+        </div>
       </div>
       <div class="toko-owner-aksi">
         <button type="button" class="tombol-utama tombol-setujui-request" data-key="${esc(r.key)}"><i class="fa fa-check"></i> Setujui</button>
         <button type="button" class="tombol-sekunder tombol-tolak-request" data-key="${esc(r.key)}"><i class="fa fa-times"></i> Tolak</button>
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 
   box.querySelectorAll(".tombol-setujui-request").forEach(btn => {
     btn.addEventListener("click", async () => {
@@ -982,10 +997,12 @@ function renderRequestPublikOwner(daftar) {
     box.innerHTML = `<div class="admin-list-empty">Belum ada request yang tampil.</div>`;
     return;
   }
+  const labelJenisPublik = { biasa: "Ide Request", langsung: "Request Langsung" };
   box.innerHTML = daftar.map(r => `
     <div class="owner-staff-item toko-owner-item">
       <div class="owner-staff-main">
         <strong>${esc(r.nama)}</strong>
+        <span class="owner-role-badge">${labelJenisPublik[r.jenis] || labelJenisPublik.biasa}</span>
         <small class="toko-owner-deskripsi">${esc(r.deskripsi || "")}</small>
         <small>oleh ${esc(r.username || "pengguna")}</small>
       </div>
