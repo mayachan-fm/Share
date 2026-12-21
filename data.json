@@ -4562,5 +4562,17 @@
     "ukuran": "732 KB",
     "tanggal unggah": "21 Desember 2026",
     "description": "Horizon Skies adalah paket sumber daya yang berfokus pada langit untuk Minecraft Bedrock. Paket ini mengikuti siklus siang dan malam dunia Anda, sehingga Anda dapat membiarkan paket yang sama aktif dari matahari terbit hingga tengah malam. Blok, bangunan, dan gameplay Anda tetap tidak berubah."
+  },
+  "no_lava_water_fog": {
+    "slug": "no_lava_water_fog",
+    "nama file": "No Lava & Water Fog",
+    "type file": "Texturepack",
+    "kategori": "resource",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-21-36c002c3-ce79-4444-87a3-33ac6c9c8926.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/No_Lava_Water_Fog.mcpack",
+    "versi mc": "1.26+",
+    "ukuran": "1.78 MB",
+    "tanggal unggah": "22 Desember 2026",
+    "description": "Lihat dengan jelas di bawah air dan di bawah lava tanpa mengorbankan pengalaman Minecraft versi standar. No Lava & Water Fog adalah paket sumber daya ringan dan mudah digunakan yang menghilangkan kabut cair tebal, memberi Anda visibilitas sejernih kristal saat berenang, menjelajahi monumen laut, atau berburu Puing Kuno di Nether."
   }
 }
