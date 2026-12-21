@@ -84,7 +84,18 @@
     "label": "Channel / Promo",
     "ikon": "fa-bullhorn",
     "warna": "#ff3b30",
-    "ditambahkan": 1797863129777,
-    "berakhir": 1800455129777
+    "berakhir": 1800455129777,
+    "ditambahkan": 1797863129777
+  },
+  {
+    "id": "ik_mxxdb8ue9d1k",
+    "nama": "Yuki",
+    "deskripsi": "Bisa kasih sedikit ga buat admin yang udah buat website ini",
+    "link": "https://saweria.co/Yuki58",
+    "label": "Channel / Promo",
+    "ikon": "fa-bullhorn",
+    "warna": "#ff3b30",
+    "ditambahkan": 1797863170694,
+    "berakhir": null
   }
 ]
