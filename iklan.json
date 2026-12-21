@@ -51,7 +51,18 @@
     "label": "Channel WhatsApp",
     "ikon": "fa-whatsapp",
     "warna": "#25D366",
-    "ditambahkan": 1797766676321,
-    "berakhir": 1800358676321
+    "berakhir": 1800358676321,
+    "ditambahkan": 1797766676321
+  },
+  {
+    "id": "ik_mxxd6h3045xd",
+    "nama": "Yuki",
+    "deskripsi": "Kopinya nya dong untuk ngembangin web ini.",
+    "link": "https://saweria.co/Yuki58",
+    "label": "Channel / Promo",
+    "ikon": "fa-bullhorn",
+    "warna": "#ff3b30",
+    "ditambahkan": 1797862948092,
+    "berakhir": null
   }
 ]
