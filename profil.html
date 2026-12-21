@@ -183,7 +183,7 @@ function linkNotifikasiAman(value) {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return '';
     const path = url.pathname.replace(/^\/+/, '');
-    const halamanDikenal = ['detail.html', 'index.html', 'profil.html', 'game.html', 'admin.html', 'owner.html', 'profil', 'game', 'admin', 'owner'].includes(path);
+    const halamanDikenal = ['detail.html', 'index.html', 'profil.html', 'game.html', 'admin.html', 'owner.html', 'toko.html', 'request.html', 'profil', 'game', 'admin', 'owner', 'toko', 'request'].includes(path);
     const slugAman = /^[a-z0-9_-]{1,80}$/i.test(path);
     if (!halamanDikenal && !slugAman) return '';
     return `/${path}${url.search}${url.hash}`;
@@ -491,6 +491,7 @@ async function tampilProfil(user, role) {
       ${belumDibaca ? `<button id="tandai-notifikasi" type="button" class="tombol-sekunder profil-notifikasi-read"><i class="fa fa-check"></i> Tandai semua sudah dibaca</button>` : ""}
     </div>
     <a href="/?disukai=1#wadah-addon" class="tombol-sekunder profil-disukai-link"><i class="fa fa-thumbs-up"></i> Lihat addon disukai</a>
+    <a href="/request" class="tombol-sekunder profil-disukai-link"><i class="fa fa-comments"></i> Menu Request</a>
     ${role === "admin" ? `<a href="/admin" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>` : ""}
     ${role === "owner" ? `
       <a href="/admin" class="tombol-utama tombol-akun"><i class="fa fa-dashboard"></i> Panel Admin</a>

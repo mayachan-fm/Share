@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Addon — MC Addon Share</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- === OPEN GRAPH / PRATINJAU WHATSAPP === -->
+    <meta property="og:site_name" content="MC Addon Share" />
+    <meta property="og:title" content="Request Addon — MC Addon Share" />
+    <meta property="og:description" content="Ajukan permintaan addon, skin, atau karya lain dari komunitas Minecraft Bedrock." />
+    <meta property="og:url" content="https://mc-share.vercel.app/request" />
+    <meta property="og:image" content="https://mc-share.vercel.app/situs-logo.png" />
+    <meta property="og:type" content="website" />
+
+    <!-- === PWA (Progressive Web App) === -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#101916">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MC Addon">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div class="dekorasi-atas"></div>
+
+<header class="header header-tetap">
+    <div class="container header-dalam">
+        <a href="/" class="tombol-kembali">
+            <i class="fa fa-arrow-left"></i> Beranda
+        </a>
+        <div class="header-aksi">
+            <button type="button" class="header-ikon" id="tombol-suara" aria-label="Matikan suara klik" title="Suara klik: nyala"><i class="fa fa-volume-up" aria-hidden="true"></i></button>
+        </div>
+    </div>
+</header>
+
+<main class="konten-utama">
+<section class="halaman-toko">
+    <div class="container">
+
+        <div class="toko-heading">
+            <h1 class="judul-bagian">📝 Menu Request</h1>
+            <p class="toko-sub">Request addon, skin, texture, atau karya lain. Request yang disetujui Owner akan tampil di daftar.</p>
+        </div>
+
+        <div class="toko-filter" id="tab-request" role="tablist" aria-label="Tab request">
+            <button type="button" class="toko-chip request-tab-btn aktif" data-tab="bisa">Request Bisa</button>
+            <button type="button" class="toko-chip request-tab-btn" data-tab="lengkap">Request Lengkap</button>
+        </div>
+
+        <!-- ===== TAB: REQUEST BISA (daftar) ===== -->
+        <section id="tab-bisa" class="toko-view">
+            <div class="daftar-request" id="daftar-request">
+                <div class="pesan-kosong"><i class="fa fa-spinner fa-spin"></i><p>Memuat request…</p></div>
+            </div>
+        </section>
+
+        <!-- ===== TAB: REQUEST LENGKAP (form) ===== -->
+        <section id="tab-lengkap" class="toko-view" hidden>
+            <div id="request-gate" class="kartu-login-toko" hidden>
+                <i class="fa fa-user-circle"></i>
+                <h3>Login diperlukan</h3>
+                <p>Untuk mengajukan request, silakan masuk dengan akunmu dulu.</p>
+                <a href="/profil" class="tombol-utama tombol-akun">Ke Halaman Login</a>
+            </div>
+
+            <form id="form-request" class="toko-form" autocomplete="off" hidden>
+                <label>Nama item yang direquest
+                    <input id="nama-request" type="text" required maxlength="80" placeholder="mis. Addon Pet Naga">
+                </label>
+                <div class="toko-form-dua-kolom">
+                    <label>Link gambar (opsional)
+                        <input id="gambar-request" type="url" maxlength="300" placeholder="https://... (contoh tampilan/referensi)">
+                    </label>
+                    <label>Link addon / file (opsional)
+                        <input id="file-request" type="url" maxlength="300" placeholder="https://... (referensi atau file pendukung)">
+                    </label>
+                </div>
+                <label>Deskripsi / permintaan
+                    <textarea id="deskripsi-request" rows="4" required maxlength="600" placeholder="Jelaskan addon yang kamu mau: fitur, gaya, dan detail penting (maks. 600 karakter)..."></textarea>
+                    <span class="batas-form-toko"><span id="hitung-deskripsi-request">0/600</span></span>
+                </label>
+                <label>Ukuran (opsional)
+                    <input id="ukuran-request" type="text" maxlength="40" placeholder="mis. 5 MB / 20x20 / 1.20.x">
+                </label>
+                <p class="toko-catatan"><i class="fa fa-info-circle"></i> Request hanya tampil di daftar setelah disetujui Owner. Link gambar/file membantu Owner memahami requestmu.</p>
+                <button type="submit" class="tombol-utama tombol-kirim" id="tombol-kirim-request"><i class="fa fa-paper-plane"></i> Kirim Request</button>
+                <div id="status-request" class="owner-pesan info" role="alert" style="display:none;margin-top:12px;"></div>
+            </form>
+
+            <div class="toko-manage-subsection" id="request-ajuan-box" style="display:none;">
+                <h3 class="toko-sub-judul"><i class="fa fa-history"></i> Request saya</h3>
+                <div id="daftar-request-saya" class="daftar-ajuan-saya">
+                    <div class="admin-list-empty">Belum ada request.</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 MC Addon Share · Request Komunitas</p>
+    </div>
+</footer>
+</main>
+
+<nav class="navigasi-bawah" aria-label="Navigasi utama">
+    <a href="/" class="nav-item" data-nav="beranda"><i class="fa fa-home"></i><span>Beranda</span></a>
+    <a href="/#kotak-cari" class="nav-item" data-nav="cari"><i class="fa fa-search"></i><span>Cari</span></a>
+    <a href="/#wadah-addon" class="nav-item" data-nav="disukai"><i class="fa fa-thumbs-up"></i><span>Disukai</span></a>
+    <a href="/toko" class="nav-item" data-nav="toko"><i class="fa fa-shopping-bag"></i><span>Toko</span></a>
+    <a href="/profil" class="nav-item" data-nav="profil"><i class="fa fa-user"></i><span>Profil</span></a>
+</nav>
+
+<div id="notif-request" class="notifikasi">✅ Request terkirim, menunggu persetujuan Owner.</div>
+
+<script type="module" src="suara.js"></script>
+<script type="module" src="request.js"></script>
+    <!-- === Daftarkan Service Worker PWA === -->
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+        });
+    }
+    </script>
+
+</body>
+</html>

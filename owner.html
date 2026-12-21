@@ -910,6 +910,128 @@ function renderBlokirTokoOwner(daftar) {
   });
 }
 
+function renderRequestOwner(daftar) {
+  const box = document.getElementById("daftar-request-owner");
+  const count = document.getElementById("owner-count-request");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} request`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Belum ada request yang menunggu.</div>`;
+    return;
+  }
+  box.innerHTML = daftar.map(r => `
+    <div class="owner-staff-item toko-owner-item">
+      ${r.gambar ? `<img class="toko-thumb-owner" src="${esc(r.gambar)}" alt="" onerror="this.style.display='none'">` : ""}
+      <div class="owner-staff-main">
+        <strong>${esc(r.nama)}</strong>
+        ${r.ukuran ? `<span class="owner-role-badge">${esc(r.ukuran)}</span>` : ""}
+        <small class="toko-owner-deskripsi">${esc(r.deskripsi || "")}</small>
+        <small>oleh ${esc(r.username || r.uid || "pengguna")} · Gambar: ${esc(r.gambar || "-")} · File: ${esc(r.file || "-")}</small>
+      </div>
+      <div class="toko-owner-aksi">
+        <button type="button" class="tombol-utama tombol-setujui-request" data-key="${esc(r.key)}"><i class="fa fa-check"></i> Setujui</button>
+        <button type="button" class="tombol-sekunder tombol-tolak-request" data-key="${esc(r.key)}"><i class="fa fa-times"></i> Tolak</button>
+      </div>
+    </div>`).join("");
+
+  box.querySelectorAll(".tombol-setujui-request").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        const snap = await get(ref(db, `request_ajuan/${btn.dataset.key}`));
+        if (!snap.exists()) throw new Error("Request tidak ditemukan.");
+        const data = snap.val() || {};
+        const { key, ...request } = data;
+        await set(ref(db, `request_publik/${btn.dataset.key}`), {
+          ...request,
+          status: "disetujui",
+          diterapkanPada: Date.now()
+        });
+        await update(ref(db, `request_ajuan/${btn.dataset.key}`), { status: "disetujui" });
+        tampilPesan("Request disetujui dan tampil di /request.", "sukses");
+        await muatRequestOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+
+  box.querySelectorAll(".tombol-tolak-request").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Tolak request ini? Pembuat akan melihat status ditolak.")) return;
+      btn.disabled = true;
+      try {
+        await update(ref(db, `request_ajuan/${btn.dataset.key}`), { status: "ditolak" });
+        tampilPesan("Request ditolak.", "info");
+        await muatRequestOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderRequestPublikOwner(daftar) {
+  const box = document.getElementById("daftar-request-publik");
+  const count = document.getElementById("owner-count-request-publik");
+  if (!box || !count) return;
+  count.textContent = `${daftar.length} tampil`;
+  if (!daftar.length) {
+    box.innerHTML = `<div class="admin-list-empty">Belum ada request yang tampil.</div>`;
+    return;
+  }
+  box.innerHTML = daftar.map(r => `
+    <div class="owner-staff-item toko-owner-item">
+      <div class="owner-staff-main">
+        <strong>${esc(r.nama)}</strong>
+        <small class="toko-owner-deskripsi">${esc(r.deskripsi || "")}</small>
+        <small>oleh ${esc(r.username || "pengguna")}</small>
+      </div>
+      <div class="toko-owner-aksi">
+        <button type="button" class="tombol-hapus-admin tombol-hapus-request" data-key="${esc(r.key)}"><i class="fa fa-trash"></i> Hapus</button>
+      </div>
+    </div>`).join("");
+
+  box.querySelectorAll(".tombol-hapus-request").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Hapus request ini dari daftar publik?")) return;
+      btn.disabled = true;
+      try {
+        await remove(ref(db, `request_publik/${btn.dataset.key}`));
+        await update(ref(db, `request_ajuan/${btn.dataset.key}`), { status: "dihapus" });
+        tampilPesan("Request dihapus dari daftar publik.", "info");
+        await muatRequestOwner();
+      } catch (error) {
+        tampilPesan(error.message, "error");
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+async function muatRequestOwner() {
+  const boxR = document.getElementById("daftar-request-owner");
+  const boxP = document.getElementById("daftar-request-publik");
+  if (!boxR || !boxP) return;
+  try {
+    const [ajuanSnap, publikSnap] = await Promise.all([
+      get(ref(db, "request_ajuan")),
+      get(ref(db, "request_publik"))
+    ]);
+    const ajuan = objSnapToList(ajuanSnap)
+      .filter(a => (a.status || "menunggu") === "menunggu")
+      .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
+    const publik = objSnapToList(publikSnap)
+      .sort((a, b) => Number(b.waktu || 0) - Number(a.waktu || 0));
+    renderRequestOwner(ajuan);
+    renderRequestPublikOwner(publik);
+  } catch (error) {
+    boxR.innerHTML = `<div class="admin-list-empty">Gagal memuat request: ${esc(error.message)}</div>`;
+  }
+}
+
 async function muatTokoOwner() {
   const boxA = document.getElementById("daftar-ajuan-toko");
   const boxP = document.getElementById("daftar-produk-toko");
@@ -1020,6 +1142,27 @@ onAuthStateChanged(auth, async user => {
           <span class="admin-data-count" id="owner-count-blokir-toko">Memuat…</span>
         </div>
         <div id="daftar-blokir-toko" class="owner-daftar-staf"><div class="admin-list-empty">Belum ada produk diblokir.</div></div>
+      </div>
+    </section>
+
+    <section class="owner-section-card owner-request-card">
+      <div class="owner-section-title">
+        <div><h3><i class="fa fa-comments"></i> Request — Permintaan Pengguna</h3><p>Setujui request addon agar tampil di <b>/request</b>. Request yang disetujui disalin ke daftar publik.</p></div>
+        <button type="button" class="tombol-sekunder" id="muat-request-owner"><i class="fa fa-refresh"></i> Muat ulang</button>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-hourglass-half"></i> Menunggu Persetujuan</h3><p>Request terbaru di atas. Periksa deskripsi dan referensinya.</p></div>
+          <span class="admin-data-count" id="owner-count-request">Memuat…</span>
+        </div>
+        <div id="daftar-request-owner" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
+      </div>
+      <div class="owner-manage-subsection">
+        <div class="admin-json-header">
+          <div><h3><i class="fa fa-check-circle"></i> Request Tampil Publik</h3><p>Request yang sedang tampil di halaman Menu Request.</p></div>
+          <span class="admin-data-count" id="owner-count-request-publik">Memuat…</span>
+        </div>
+        <div id="daftar-request-publik" class="owner-daftar-staf"><div class="admin-list-empty">Memuat…</div></div>
       </div>
     </section>
 
@@ -1251,6 +1394,8 @@ onAuthStateChanged(auth, async user => {
   document.getElementById("muat-laporan-owner")?.addEventListener("click", muatLaporanOwner);
   await muatTokoOwner();
   document.getElementById("muat-toko-owner")?.addEventListener("click", muatTokoOwner);
+  await muatRequestOwner();
+  document.getElementById("muat-request-owner")?.addEventListener("click", muatRequestOwner);
   document.getElementById("filter-status-laporan")?.addEventListener("change", muatLaporanOwner);
   await muatAktivitasOwner();
   document.getElementById('muat-aktivitas-owner')?.addEventListener('click', muatAktivitasOwner);

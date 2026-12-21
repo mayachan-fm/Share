@@ -25,6 +25,10 @@
       "destination": "/toko.html"
     },
     {
+      "source": "/request",
+      "destination": "/request.html"
+    },
+    {
       "source": "/:slug([a-z0-9_-]+)",
       "destination": "/detail.html?slug=:slug"
     }
