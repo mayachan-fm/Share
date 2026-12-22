@@ -4599,5 +4599,17 @@
     "ukuran": "5.14 MB",
     "tanggal unggah": "22 Desember 2026",
     "description": "Pendamping Creeper-girl interaktif dengan sulih suara bahasa Portugis Brasil, inventaris cloud 120 slot, pengambilan jarahan otomatis, mode tempur pengawal, tidur sambil berpelukan, dan botol susu 3D."
+  },
+  "catsforever": {
+    "slug": "catsforever",
+    "nama file": "CatsForever",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-22-ddf3b252-e0b6-4b11-8322-ec73d0999058.png",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/CatsForever-v0.4.1-beta.zip",
+    "versi mc": "1.26+",
+    "ukuran": "23.4 MB",
+    "tanggal unggah": "22 Desember 2026",
+    "description": "CatsForever adalah pendamping berburu untuk Feral Druid di WoW Forever (16001). Dalam pertempuran, ia menyimpan energi, poin kombo, dan kemampuan pada papan nama target Anda. Di antara pertarungan, ia mengisi Bestiary Anda, menunjukkan di mana menemukan mangsa, dan mencatat skor perburuan, pertanian, dan memancing Anda.\n\nDibuat khusus untuk kucing. Kami tidak merekomendasikan CatsForever untuk kelas lain. Non-druid mendapatkan versi yang sangat dipangkas: tidak ada halaman Hunter, peringkat, gelar, lencana, atau sortie, dan Bestiary hanya menampilkan daftar catatan biasa.\n\nApakah Anda melakukan upgrade dari versi 0.3.0 atau sebelumnya? Login pertama pada setiap karakter akan mereset Bestiary, peringkat, gelar, hadiah, dan riwayat perburuan sekali. Pengaturan dan penanda peta pribadi akan tetap tersimpan. Untuk menyimpan salinan data lama Anda, tutup game dan cadangkan SavedVariables terlebih dahulu."
   }
 }
