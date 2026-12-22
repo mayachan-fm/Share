@@ -4611,5 +4611,17 @@
     "ukuran": "23.4 MB",
     "tanggal unggah": "22 Desember 2026",
     "description": "CatsForever adalah pendamping berburu untuk Feral Druid di WoW Forever (16001). Dalam pertempuran, ia menyimpan energi, poin kombo, dan kemampuan pada papan nama target Anda. Di antara pertarungan, ia mengisi Bestiary Anda, menunjukkan di mana menemukan mangsa, dan mencatat skor perburuan, pertanian, dan memancing Anda.\n\nDibuat khusus untuk kucing. Kami tidak merekomendasikan CatsForever untuk kelas lain. Non-druid mendapatkan versi yang sangat dipangkas: tidak ada halaman Hunter, peringkat, gelar, lencana, atau sortie, dan Bestiary hanya menampilkan daftar catatan biasa.\n\nApakah Anda melakukan upgrade dari versi 0.3.0 atau sebelumnya? Login pertama pada setiap karakter akan mereset Bestiary, peringkat, gelar, hadiah, dan riwayat perburuan sekali. Pengaturan dan penanda peta pribadi akan tetap tersimpan. Untuk menyimpan salinan data lama Anda, tutup game dan cadangkan SavedVariables terlebih dahulu."
+  },
+  "godcaster": {
+    "slug": "godcaster",
+    "nama file": "Godcaster",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-22-007e16ef-28d0-4349-9303-27b7ec331cca.jpg",
+    "link download": "https://files.catbox.moe/clyvxf.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "82 MB+",
+    "tanggal unggah": "22 Desember 2026",
+    "description": "Mod Tongkat Dewa untuk Minecraft Bedrock, dibuat sebagai add-on: satu tongkat dengan 13 mode seperti Kuil Merah Tua, Kubah Waktu, Hujan Pedang, dan Supernova."
   }
 }
