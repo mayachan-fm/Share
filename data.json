@@ -4574,5 +4574,17 @@
     "ukuran": "1.78 MB",
     "tanggal unggah": "22 Desember 2026",
     "description": "Lihat dengan jelas di bawah air dan di bawah lava tanpa mengorbankan pengalaman Minecraft versi standar. No Lava & Water Fog adalah paket sumber daya ringan dan mudah digunakan yang menghilangkan kabut cair tebal, memberi Anda visibilitas sejernih kristal saat berenang, menjelajahi monumen laut, atau berburu Puing Kuno di Nether."
+  },
+  "named_villager_workers": {
+    "slug": "named_villager_workers",
+    "nama file": "Named villager workers",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-22-a49cf3b8-112f-4a70-a71c-55240ab2757f.png",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Villager_Workers_Beta_v0.2.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "674 KB",
+    "tanggal unggah": "22 Desember 2026",
+    "description": "Mod bernama Villager Workers mengubah Minecraft menjadi simulator peradaban yang hidup di mana para Penguasa Desa yang otonom merekrut pekerja, mengumpulkan sumber daya, membangun pemukiman, membela warga mereka, dan mengembangkan desa menjadi kerajaan yang makmur."
   }
 }
