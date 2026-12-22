@@ -4587,5 +4587,17 @@
     "tanggal unggah": "22 Desember 2026",
     "description": "Mod bernama Villager Workers mengubah Minecraft menjadi simulator peradaban yang hidup di mana para Penguasa Desa yang otonom merekrut pekerja, mengumpulkan sumber daya, membangun pemukiman, membela warga mereka, dan mengembangkan desa menjadi kerajaan yang makmur.",
     "tanggal diperbarui": "22 Desember 2026"
+  },
+  "kira_companion": {
+    "slug": "kira_companion",
+    "nama file": "Kira Companion",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-22-2581826d-cab1-4a60-8ee5-812f83c49305.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Kira_Namorada_v23.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "5.14 MB",
+    "tanggal unggah": "22 Desember 2026",
+    "description": "Pendamping Creeper-girl interaktif dengan sulih suara bahasa Portugis Brasil, inventaris cloud 120 slot, pengambilan jarahan otomatis, mode tempur pengawal, tidur sambil berpelukan, dan botol susu 3D."
   }
 }
