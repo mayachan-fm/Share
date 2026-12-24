@@ -4659,5 +4659,17 @@
     "ukuran": "810.7 KB",
     "tanggal unggah": "25 Desember 2026",
     "description": "Add-On Struktur Hilang Legendaris menambahkan 200 struktur yang dihasilkan secara alami ke dunia luar. Jelajahi kastil-kastil mengagumkan, reruntuhan yang hilang, kuil-kuil megah, bangkai kapal bajak laut, wisma yang nyaman, dan banyak lagi!\n\n+200 struktur\n+ Menghasilkan secara alami\n+ Khusus bioma\n+ Penjarahan acak\n+ Eksplorasi & petualangan"
+  },
+  "tree_capitator": {
+    "slug": "tree_capitator",
+    "nama file": "Tree Capitator",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-24-d65919ec-ad78-44a8-9a1b-5b07c26e867b.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/TreeCapitator.Add-On.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "",
+    "tanggal unggah": "25 Desember 2026",
+    "description": "Tree Capitator adalah mod, addon, atau data pack di Minecraft yang bikin kamu bisa menebang seluruh pohon hanya dengan menghancurkan satu blok kayu memakai kapak."
   }
 }
