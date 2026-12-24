@@ -4671,5 +4671,17 @@
     "ukuran": "",
     "tanggal unggah": "25 Desember 2026",
     "description": "Tree Capitator adalah mod, addon, atau data pack di Minecraft yang bikin kamu bisa menebang seluruh pohon hanya dengan menghancurkan satu blok kayu memakai kapak."
+  },
+  "shadow_monarch": {
+    "slug": "shadow_monarch",
+    "nama file": "Shadow Monarch (Arise)",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-24-f64addc1-340d-4ff8-9f06-2038aa9452d3.png",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Shadow-Monarch-v0.0.15.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "",
+    "tanggal unggah": "25 Desember 2026",
+    "description": "Anda membutuhkan Minecraft Bedrock versi 1.26.70, bukan versi Beta.\nAktifkan API Beta\nJadilah Raja Bayangan dan pimpin pasukan bayangan! Hidupkan kembali musuh yang telah dikalahkan dan ubah mereka menjadi Prajurit Bayangan setia yang akan bertarung di sisimu.\n\n\nPasukan Bayangan Tak Terbatas\nTidak ada batasan tetap untuk jumlah Prajurit Bayangan yang dapat Anda panggil. Satu-satunya batasan sebenarnya adalah kinerja perangkat Anda!\n\nKesulitan Kebangkitan\nTidak semua musuh dapat dihidupkan kembali dengan mudah. ​​Semakin tinggi poin kesehatan suatu entitas, semakin rendah peluangnya untuk berhasil dihidupkan kembali. Musuh yang kuat, terutama bos, jauh lebih sulit untuk diubah menjadi Prajurit Bayangan.\n\nKelangkaan Bayangan\nSetiap kali kamu menghidupkan kembali musuh yang dikalahkan, Prajurit Bayangannya akan diberi tingkat kelangkaan secara acak: Biasa, Langka, Epik, atau Legendaris . Setiap kebangkitan adalah kesempatan untuk mendapatkan bayangan yang lebih kuat dan berharga!\n\nEntitas"
   }
 }
