@@ -4647,5 +4647,17 @@
     "ukuran": "11.4 MB",
     "tanggal unggah": "25 Desember 2026",
     "description": "Massa Apollyon bukanlah Penghuni... Ingat itu. Masa Apollyon telah dimulai. Pengalaman:\n- AI mafia tingkat lanjut (Akan mengejar, memanjat 360 derajat, memecahkan balok, dan berenang)\n- Navigasi massa di medan yang sulit\n- Berburu\n- Menguntit\n- Bunuh kamera\n- Struktur, peralatan, dan baju besi baru\n- Pengetahuan tentang infeksi yang melanda daratan\nDapatkan Add-On ini untuk menakut-nakuti teman Anda!"
+  },
+  "legendary_lost_structures": {
+    "slug": "legendary_lost_structures",
+    "nama file": "Legendary Lost Structures",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-24-9b420746-f561-4d56-a2a2-5d2a8ce90d38.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Legendary.Lost.Structures.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "810.7 KB",
+    "tanggal unggah": "25 Desember 2026",
+    "description": "Add-On Struktur Hilang Legendaris menambahkan 200 struktur yang dihasilkan secara alami ke dunia luar. Jelajahi kastil-kastil mengagumkan, reruntuhan yang hilang, kuil-kuil megah, bangkai kapal bajak laut, wisma yang nyaman, dan banyak lagi!\n\n+200 struktur\n+ Menghasilkan secara alami\n+ Khusus bioma\n+ Penjarahan acak\n+ Eksplorasi & petualangan"
   }
 }
