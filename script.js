@@ -305,7 +305,7 @@ function tampilkanTopAddon() {
             <div class="gambar-wadah">
                 ${tipeBadgeTop}
                 ${baruDiperbarui(item) ? '<span class="badge-diperbarui"><i class="fa fa-refresh"></i> Diperbarui</span>' : ''}
-                <img src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
+                <img src="${escapeTeks(item['link gambar'])}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
             </div>
             <div class="kartu-isi">
                 <span class="label-kartu">${labelKategori(item)}</span>
@@ -380,7 +380,7 @@ function tampilkanDaftar(dataYangDitampilkan, resetHalaman = true) {
             <div class="gambar-wadah">
                 ${tipeFile}
                 ${baruDiperbarui(item) ? '<span class="badge-diperbarui"><i class="fa fa-refresh"></i> Diperbarui</span>' : ''}
-                <img src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/400x180/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
+                <img src="${escapeTeks(item['link gambar'])}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/400x180/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
             </div>
             <div class="kartu-isi">
                 <span class="label-kartu">${labelKategori(item)}</span>
@@ -486,7 +486,7 @@ function isiPilihanVersi() {
     if (!select) return;
     const versi = [...new Set(daftarAddon.map(item => String(item['versi mc'] || '').trim()).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-    select.innerHTML = '<option value="semua">Semua versi</option>' + versi.map(v => `<option value="${encodeURIComponent(v)}">${v}</option>`).join('');
+    select.innerHTML = '<option value="semua">Semua versi</option>' + versi.map(v => `<option value="${encodeURIComponent(v)}">${escapeTeks(v)}</option>`).join('');
     select.value = versiAktif === 'semua' ? 'semua' : encodeURIComponent(versiAktif);
 }
 function terapkanUrutan(data) {
@@ -847,7 +847,7 @@ function renderPopuler() {
         baris.href = `/${encodeURIComponent(item.slug)}`;
         baris.innerHTML = `
             <span class="peringkat ${kelasPeringkat}">${nomor}</span>
-            <img class="populer-thumb" src="${item['link gambar']}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/160x90/ff3b30/ffffff?text=No+Img'">
+            <img class="populer-thumb" src="${escapeTeks(item['link gambar'])}" alt="${escapeTeks(item['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/160x90/ff3b30/ffffff?text=No+Img'">
             <div class="populer-info">
                 <span class="label-kartu">${labelKategori(item)}</span>
                 <h3>${escapeTeks(item['nama file'])}</h3>

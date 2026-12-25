@@ -115,13 +115,13 @@ async function tampilkanAddonTerkait(item) {
             <h3 class="judul-bagian"><i class="fa fa-thumbs-up"></i> Addon Terkait</h3>
             <div class="wadah-geser">
                 ${pilihan.map(a => `
-                    <div class="kartu-addon kartu-geser" data-slug="${a.slug}" role="button" tabindex="0">
+                    <div class="kartu-addon kartu-geser" data-slug="${escapeHtml(a.slug)}" role="button" tabindex="0">
                         <div class="gambar-wadah">
-                            ${a['type file'] ? `<span class="tipe-file">${a['type file']}</span>` : ''}
-                            <img src="${a['link gambar']}" alt="${a['nama file']}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
+                            ${a['type file'] ? `<span class="tipe-file">${escapeHtml(a['type file'])}</span>` : ''}
+                            <img src="${escapeHtml(a['link gambar'])}" alt="${escapeHtml(a['nama file'])}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x160/ff3b30/ffffff?text=Gambar+Tidak+Ada'">
                         </div>
                         <div class="kartu-isi">
-                            <h4>${a['nama file']}</h4>
+                            <h4>${escapeHtml(a['nama file'])}</h4>
                         </div>
                     </div>`).join('')}
             </div>`;
@@ -190,12 +190,12 @@ async function tampilkanDetail() {
         sudahLikeSekarang = ambilLikeLokalDetail().includes(idAddon);
         wadah.innerHTML = `
             <div class="kartu-detail">
-                <img src="${item['link gambar']}" alt="${item['nama file']}" class="detail-gambar" onerror="this.src='https://via.placeholder.com/700x400/5D9C41/ffffff?text=${encodeURIComponent(item['nama file'])}'">
+                <img src="${escapeHtml(item['link gambar'])}" alt="${escapeHtml(item['nama file'])}" class="detail-gambar" onerror="this.src='https://via.placeholder.com/700x400/5D9C41/ffffff?text=Gambar+Tidak+Ada'">
                 <div class="detail-isi">
                     <div class="detail-judul">
                         <div>
-                            <span class="tipe-file">${item['type file'] || 'File'}</span>
-                            <h2>${item['nama file']}</h2>
+                            <span class="tipe-file">${escapeHtml(item['type file'] || 'File')}</span>
+                            <h2>${escapeHtml(item['nama file'])}</h2>
                         </div>
                         <div class="detail-header-aksi">
                             <div class="detail-unduh"><i class="fa fa-eye"></i><span>${jumlahUnduh} kali diunduh</span></div>
@@ -203,12 +203,12 @@ async function tampilkanDetail() {
                         </div>
                     </div>
                     <div class="detail-info">
-                        <div class="info-item"><span>Versi MC</span>${item['versi mc'] || 'Tidak diketahui'}</div>
-                        <div class="info-item"><span>Ukuran</span>${item['ukuran'] || 'Tidak diketahui'}</div>
-                        <div class="info-item"><span>Tanggal Unggah</span>${item['tanggal unggah'] || 'Tidak diketahui'}</div>
-                        ${(item['tanggal diperbarui'] && String(item['tanggal diperbarui']).trim().toLowerCase() !== String(item['tanggal unggah'] || '').trim().toLowerCase()) ? `<div class="info-item"><span>Diperbarui</span>${item['tanggal diperbarui']}</div>` : ''}
+                        <div class="info-item"><span>Versi MC</span>${escapeHtml(item['versi mc'] || 'Tidak diketahui')}</div>
+                        <div class="info-item"><span>Ukuran</span>${escapeHtml(item['ukuran'] || 'Tidak diketahui')}</div>
+                        <div class="info-item"><span>Tanggal Unggah</span>${escapeHtml(item['tanggal unggah'] || 'Tidak diketahui')}</div>
+                        ${(item['tanggal diperbarui'] && String(item['tanggal diperbarui']).trim().toLowerCase() !== String(item['tanggal unggah'] || '').trim().toLowerCase()) ? `<div class="info-item"><span>Diperbarui</span>${escapeHtml(item['tanggal diperbarui'])}</div>` : ''}
                     </div>
-                    <div class="detail-deskripsi">${item.description || 'Tidak ada deskripsi.'}</div>
+                    <div class="detail-deskripsi">${escapeHtml(item.description || 'Tidak ada deskripsi.')}</div>
                     <div class="tombol-aksi">
                         <button type="button" class="tombol-unduh" id="tombol-download-gate" data-id="${idAddonSekarang}">
                             <i class="fa fa-download"></i> Unduh File
@@ -216,7 +216,7 @@ async function tampilkanDetail() {
                         <button type="button" class="tombol-like-detail ${sudahLikeSekarang ? 'sudah' : ''}" id="tombol-like-detail" title="Tandai suka addon ini">
                             <i class="fa fa-thumbs-up"></i> <span id="jumlah-like-detail">${jumlahLikeSekarang}</span>
                         </button>
-                        <button class="tombol-bagi-detail" onclick="salinLink('${linkDetail}')" title="Salin Link">
+                        <button class="tombol-bagi-detail" onclick="salinLink('${escapeHtml(linkDetail.replace(/'/g, '%27'))}')" title="Salin Link">
                             <i class="fa fa-link"></i>
                         </button>
                         <button type="button" class="tombol-bagi-detail" id="tombol-share-wa" title="Bagikan ke WhatsApp" style="background:#25D366;color:#fff;">
@@ -779,11 +779,11 @@ function actualizarAksesKomentarFallback() {
         }
     });
 }
-// Cegah XSS — bersihkan teks komentar
+// Cegah XSS — bersihkan teks, termasuk tanda kutip agar aman di dalam atribut
 function escapeHtml(teks) {
-    const div = document.createElement('div');
-    div.textContent = teks;
-    return div.innerHTML;
+    return String(teks ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function tampilkanNotif(id) {
     const notif = document.getElementById(id);
