@@ -6,7 +6,7 @@
 // - Tidak ada serverless function baru di sini.
 // ==============================================
 import { auth, db, onAuthStateChanged } from "./auth.js";
-import { ref, get, push, set, update } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+import { ref, get, push, set, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 
 let penggunaRequest = null;
 let daftarRequest = [];
@@ -128,7 +128,7 @@ async function muatRequestSaya() {
     const wadah = document.getElementById("daftar-request-saya");
     if (!wadah || !penggunaRequest) return;
     try {
-        const snap = await get(ref(db, "request_ajuan"));
+        const snap = await get(query(ref(db, "request_ajuan"), orderByChild("uid"), equalTo(penggunaRequest.uid)));
         if (!snap.exists()) {
             wadah.innerHTML = `<div class="admin-list-empty">Belum ada request.</div>`;
             return;
