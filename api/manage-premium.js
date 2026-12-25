@@ -205,15 +205,126 @@ async function buildPremiumHistory(limit = 100) {
   return rows.slice(0, Math.max(1, Math.min(Number(limit) || 100, 200)));
 }
 
+// ===== Token Premium gratis =====
+// Disimpan di node "premium_token" yang hanya bisa diakses server (ditolak oleh Firebase Rules).
+const gagalToken = (pesan, status = 400) => Object.assign(new Error(pesan), { status });
+const rapikanKode = v => String(v || '').trim().toUpperCase();
+const KODE_VALID = /^[A-Z0-9_-]{6,32}$/;
+
+async function verifyUser(req) {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) throw gagalToken('Login diperlukan.', 401);
+  return admin.auth().verifyIdToken(header.slice(7).trim());
+}
+
+async function tukarToken(user, kodeMentah) {
+  const db = admin.database();
+  const kode = rapikanKode(kodeMentah);
+  const sekarang = Date.now();
+
+  // Batasi tebak-tebakan: maksimal 10 kali salah per jam per akun.
+  const gagalRef = db.ref(`premium_token_gagal/${user.uid}`);
+  const g = (await gagalRef.once('value')).val();
+  const catatan = g && sekarang - g.sejak < 3600000 ? g : { sejak: sekarang, jumlah: 0 };
+  if (catatan.jumlah >= 10) throw gagalToken('Terlalu banyak percobaan. Coba lagi 1 jam lagi.', 429);
+  const tolak = async pesan => {
+    await gagalRef.set({ sejak: catatan.sejak, jumlah: catatan.jumlah + 1 });
+    throw gagalToken(pesan);
+  };
+  if (!KODE_VALID.test(kode)) return tolak('Token tidak valid.');
+
+  const premiumRef = db.ref(`premium/${user.uid}`);
+  const lama = (await premiumRef.once('value')).val();
+  if (lama && !lama.dicabutPada && lama.berakhir == null) throw gagalToken('Akun kamu sudah Premium permanen.');
+
+  // Klaim token secara atomik supaya kuota tidak bisa dilewati.
+  const tokenRef = db.ref(`premium_token/${kode}`);
+  const hasil = await tokenRef.transaction(t => {
+    if (t === null) return t;
+    const pemakai = t.pemakai || {};
+    if (pemakai[user.uid] || Object.keys(pemakai).length >= t.kuota) return;
+    return { ...t, pemakai: { ...pemakai, [user.uid]: sekarang } };
+  });
+  const token = hasil.snapshot.val();
+  if (!token) return tolak('Token tidak ditemukan.');
+  if (!hasil.committed) return tolak(token.pemakai && token.pemakai[user.uid] ? 'Kamu sudah memakai token ini.' : 'Token sudah habis dipakai.');
+
+  try {
+    let renewal = false;
+    let berakhir = null;
+    const tulis = await premiumRef.transaction(p => {
+      const aktif = p && !p.dicabutPada;
+      if (aktif && p.berakhir == null) return p;
+      renewal = !!(aktif && Number(p.berakhir) > sekarang);
+      berakhir = token.hari ? (renewal ? Number(p.berakhir) : sekarang) + token.hari * 86400000 : null;
+      return {
+        tipe: token.hari ? `${token.hari}_hari` : 'permanen',
+        mulai: renewal && p.mulai ? p.mulai : sekarang,
+        berakhir,
+        dicabutPada: null,
+        diberikanOleh: token.dibuatOleh
+      };
+    });
+    const data = tulis.snapshot.val();
+    const lamanya = token.hari ? `${token.hari} hari` : 'permanen';
+    await db.ref('premium_history').push({
+      uid: user.uid, email: user.email || user.uid, aksi: renewal ? 'renewal' : 'grant',
+      durasi: data.tipe, waktu: sekarang, berakhir, renewal,
+      dilakukanOleh: token.dibuatOleh, dilakukanOlehEmail: `token ${kode}`
+    });
+    await buatNotifikasi(user.uid, { tipe: 'premium_grant', judul: 'Token berhasil ditukar', pesan: `Kamu mendapatkan Premium ${lamanya}.`, waktu: sekarang });
+    return `Berhasil! Premium ${lamanya} sudah aktif.`;
+  } catch (e) {
+    // Kembalikan kuota kalau Premium gagal ditulis.
+    const cek = (await premiumRef.once('value')).val();
+    if (!cek || Number(cek.mulai) !== sekarang) await tokenRef.child(`pemakai/${user.uid}`).remove();
+    throw e;
+  }
+}
+
+async function buatToken(owner, body) {
+  const kode = rapikanKode(body.kode);
+  const hari = body.permanen ? 0 : Number(body.hari);
+  const kuota = Number(body.kuota || 1);
+  if (!KODE_VALID.test(kode)) throw gagalToken('Token harus 6-32 karakter: huruf, angka, - atau _.');
+  if (!body.permanen && !(Number.isInteger(hari) && hari >= 1 && hari <= 365)) throw gagalToken('Lama Premium harus 1-365 hari.');
+  if (!(Number.isInteger(kuota) && kuota >= 1 && kuota <= 1000)) throw gagalToken('Jumlah pemakai harus 1-1000.');
+  const hasil = await admin.database().ref(`premium_token/${kode}`).transaction(t => {
+    if (t !== null) return;
+    return { hari, kuota, dibuat: Date.now(), dibuatOleh: owner.uid };
+  });
+  if (!hasil.committed) throw gagalToken('Token itu sudah ada.');
+}
+
+async function daftarToken() {
+  const raw = (await admin.database().ref('premium_token').once('value')).val() || {};
+  return Object.entries(raw)
+    .map(([kode, t]) => ({ kode, hari: t.hari, kuota: t.kuota, terpakai: Object.keys(t.pemakai || {}).length, dibuat: t.dibuat }))
+    .sort((a, b) => b.dibuat - a.dibuat);
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, {ok:false, error:'Method tidak diizinkan.'});
   try {
     getFirebaseAdmin();
+    if (req.body?.action === 'redeem') {
+      const user = await verifyUser(req);
+      return send(res, 200, { ok: true, message: await tukarToken(user, req.body?.kode) });
+    }
     const owner = await verifyOwner(req);
     const action = String(req.body?.action || '').trim();
     const db = admin.database();
 
     if (action === 'list') return send(res, 200, {ok:true, premium: await buildPremiumList(), history: await buildPremiumHistory(100)});
+
+    if (action === 'token_list') return send(res, 200, { ok: true, token: await daftarToken() });
+    if (action === 'token_create') { await buatToken(owner, req.body); return send(res, 200, { ok: true }); }
+    if (action === 'token_delete') {
+      const kode = rapikanKode(req.body?.kode);
+      if (!KODE_VALID.test(kode)) return send(res, 400, { ok: false, error: 'Token tidak valid.' });
+      await db.ref(`premium_token/${kode}`).remove();
+      return send(res, 200, { ok: true });
+    }
 
     if (action === 'grant') {
       const target = await resolveUser(req.body?.identifier);
