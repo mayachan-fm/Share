@@ -1249,6 +1249,31 @@ onAuthStateChanged(auth, async user => {
       </div>
     </section>
 
+    <section class="owner-section-card owner-premium-section">
+      <div class="owner-section-title">
+        <div><h3><i class="fa fa-ticket"></i> Token Premium</h3><p>Buat token agar pengguna bisa mendapatkan Premium gratis.</p></div>
+        <button type="button" class="tombol-sekunder" id="muat-token"><i class="fa fa-refresh"></i> Muat ulang</button>
+      </div>
+      <div class="owner-manage-subsection">
+        <form id="form-token" class="owner-add-form" autocomplete="off">
+          <label>Token
+            <input id="token-kode" type="text" required minlength="6" maxlength="32" pattern="[A-Za-z0-9_\-]+" placeholder="mis. NATAL2026">
+          </label>
+          <label>Lama Premium (hari)
+            <input id="token-hari" type="number" min="1" max="365" value="7">
+          </label>
+          <label>Jumlah pemakai
+            <input id="token-kuota" type="number" min="1" max="1000" value="1" required>
+          </label>
+          <label><input id="token-permanen" type="checkbox"> Permanen (abaikan jumlah hari)</label>
+          <button type="submit" class="tombol-utama"><i class="fa fa-plus"></i> Buat Token</button>
+        </form>
+      </div>
+      <div class="owner-manage-subsection">
+        <div id="daftar-token" class="owner-daftar-staf"></div>
+      </div>
+    </section>
+
     <section class="owner-section-card owner-iklan-section">
       <div class="owner-section-title">
         <div><h3><i class="fa fa-bullhorn"></i> Kelola Iklan / Promosi</h3><p>Iklan tampil di halaman tunggu download (Download Gate), dipilih acak. Disimpan di file iklan.json.</p></div>
@@ -1419,6 +1444,46 @@ onAuthStateChanged(auth, async user => {
   await muatRiwayatPengumuman();
   document.getElementById('muat-riwayat-premium')?.addEventListener('click', () => muatPremium());
 });
+
+// ===== Token Premium =====
+async function muatToken() {
+  const box = document.getElementById('daftar-token');
+  if (!box) return;
+  try {
+    const { token } = await apiPremium('token_list');
+    box.innerHTML = token.map(t => `<div class="owner-staff-item">
+      <div><strong>${esc(t.kode)}</strong><br><small>${t.hari ? t.hari + ' hari' : 'Permanen'} · terpakai ${t.terpakai}/${t.kuota}</small></div>
+      <button type="button" class="tombol-hapus-admin tombol-hapus-token" data-kode="${esc(t.kode)}"><i class="fa fa-trash"></i> Hapus</button>
+    </div>`).join('') || '<div class="admin-list-empty">Belum ada token.</div>';
+  } catch (e) { box.textContent = e.message; }
+}
+document.addEventListener('submit', async (event) => {
+  if (event.target.id !== 'form-token') return;
+  event.preventDefault();
+  try {
+    await apiPremium('token_create', {
+      kode: document.getElementById('token-kode').value,
+      hari: Number(document.getElementById('token-hari').value),
+      kuota: Number(document.getElementById('token-kuota').value),
+      permanen: document.getElementById('token-permanen').checked
+    });
+    event.target.reset();
+    muatToken();
+  } catch (e) { alert(e.message); }
+});
+document.addEventListener('click', async (event) => {
+  if (event.target.closest('#muat-token')) return muatToken();
+  const hapus = event.target.closest('.tombol-hapus-token');
+  if (!hapus || !confirm('Hapus token ' + hapus.dataset.kode + '?')) return;
+  try { await apiPremium('token_delete', { kode: hapus.dataset.kode }); muatToken(); }
+  catch (e) { alert(e.message); }
+});
+const tungguToken = new MutationObserver(() => {
+  if (!document.getElementById('daftar-token')) return;
+  tungguToken.disconnect();
+  muatToken();
+});
+tungguToken.observe(document.body, { childList: true, subtree: true });
 </script>
     <!-- === Daftarkan Service Worker PWA === -->
     <script>

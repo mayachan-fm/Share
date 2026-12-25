@@ -459,6 +459,13 @@ async function tampilProfil(user, role) {
       </div>
       ${premiumStatus.aktif && !premiumStatus.permanen && premiumStatus.sisaMs <= 3 * 24 * 60 * 60 * 1000 ? `<p class="profil-premium-warning"><i class="fa fa-exclamation-triangle"></i> Premium akan segera berakhir.</p>` : ""}
     </div>
+    ${role === 'owner' ? '' : `<form id="form-token-premium" class="profil-tema-box">
+      <strong><i class="fa fa-ticket"></i> Token Premium</strong>
+      <p style="margin:8px 0;font-size:12px;color:#999">Masukkan token untuk mendapatkan Premium gratis.</p>
+      <input id="input-token-premium" type="text" required maxlength="32" autocomplete="off" placeholder="Masukkan token" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;text-transform:uppercase">
+      <button type="submit" class="tombol-utama" style="width:100%;margin-top:10px">Tukar Token</button>
+      <p id="pesan-token-premium" role="status" style="margin:8px 0 0;font-size:13px"></p>
+    </form>`}
     <div class="profil-tema-box">
       <strong><i class="fa fa-paint-brush"></i> Tema Tampilan</strong>
       <button id="buka-pemilih-tema" class="profil-tema-trigger" type="button" aria-haspopup="dialog" aria-expanded="false">
@@ -547,6 +554,30 @@ onAuthStateChanged(auth, async (user) => {
   } catch (error) {
     console.error("Role/Auth gagal:", error);
     tampilErrorFirebase();
+  }
+});
+
+// Tukar token Premium
+document.addEventListener('submit', async (event) => {
+  if (event.target.id !== 'form-token-premium') return;
+  event.preventDefault();
+  const tombol = event.target.querySelector('button');
+  const pesan = document.getElementById('pesan-token-premium');
+  tombol.disabled = true;
+  pesan.textContent = 'Memeriksa token...';
+  try {
+    const res = await fetch('/api/manage-premium', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await auth.currentUser.getIdToken() },
+      body: JSON.stringify({ action: 'redeem', kode: document.getElementById('input-token-premium').value })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.ok) throw new Error(body.error || 'Gagal menukar token.');
+    pesan.textContent = body.message;
+    setTimeout(() => location.reload(), 1500);
+  } catch (e) {
+    pesan.textContent = e.message;
+    tombol.disabled = false;
   }
 });
 </script>
