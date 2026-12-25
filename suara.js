@@ -1,4 +1,5 @@
 import './natal.js';
+import './efek-premium.js';
 // ==============================================
 // SUARA KLIK — Web Audio API (tanpa file audio eksternal, tanpa API server)
 // Dipakai di semua halaman: kartu addon, tombol unduh, suka,
