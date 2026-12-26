@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { awardXp } = require('../lib/xp-system');
 function send(res, status, body) { res.status(status).json(body); }
 function safeInternalNotificationLink(value) {
   const raw = String(value ?? '').trim();
@@ -141,6 +142,69 @@ module.exports = async (req, res) => {
       pembaruan[`riwayat_nama/${user.uid}/${idRiwayat}`] = { dari: namaSekarang, ke: nama, waktu: sekarang };
       await db.ref().update(pembaruan);
       return send(res, 200, { ok: true, nama });
+    }
+
+    // ============================================================
+    // action=comment_create — simpan komentar dari server agar identitas,
+    // waktu, dan pemberian XP tidak dapat dipalsukan oleh browser.
+    // ============================================================
+    if (action === 'comment_create') {
+      if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Method tidak diizinkan.' });
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+      const addonId = clean(body.addonId, 120);
+      const isiMentah = String(body.isi ?? '').trim();
+      if (isiMentah.length > 300) return send(res, 400, { ok: false, error: 'Komentar maksimal 300 karakter.' });
+      const isi = clean(isiMentah, 300);
+      const parentId = clean(body.parentId, 128);
+      if (!isSafeFirebaseKey(addonId, 120) || !isi || isi.length > 300 || (body.parentId && !isSafeFirebaseKey(parentId))) {
+        return send(res, 400, { ok: false, error: 'Komentar tidak valid. Maksimal 300 karakter.' });
+      }
+      // Batas laju: jeda 5 detik antar komentar dan maksimal 30 komentar per jam.
+      const batas = await db.ref(`batas_komentar/${user.uid}`).transaction((cur) => {
+        const c = cur || {};
+        const sekarang = Date.now();
+        if (sekarang - (Number(c.terakhir) || 0) < 5000) return undefined;
+        const jendelaBaru = sekarang - (Number(c.jendelaMulai) || 0) > 60 * 60 * 1000;
+        const jumlah = jendelaBaru ? 0 : (Number(c.jumlah) || 0);
+        if (jumlah >= 30) return undefined;
+        return { terakhir: sekarang, jendelaMulai: jendelaBaru ? sekarang : c.jendelaMulai, jumlah: jumlah + 1 };
+      });
+      if (!batas.committed) {
+        return send(res, 429, { ok: false, error: 'Terlalu cepat. Tunggu beberapa detik sebelum mengirim komentar lagi (maksimal 30 komentar per jam).' });
+      }
+      const account = await admin.auth().getUser(user.uid);
+      const email = String(account.email || '');
+      const marker = 'https://mcaddon-6c691.firebaseapp.com/#nama-aman';
+      const akunGoogle = (account.providerData || []).some(provider => provider.providerId === 'google.com');
+      let username = email.endsWith('@mcaddon-6c691.firebaseapp.com')
+        ? email.split('@')[0]
+        : (akunGoogle
+          ? (account.photoURL === marker && /^[A-Za-z0-9_]{3,20}$/.test(account.displayName || '') ? account.displayName : `Pemain_${user.uid.slice(0, 6).toLowerCase()}`)
+          : (email.includes('@') ? email.split('@')[0] : 'Pengguna'));
+      username = String(username).slice(0, 80);
+      const komentarRef = db.ref(`komentar/${addonId}`);
+      let replyTo = '';
+      if (parentId) {
+        const parentSnap = await komentarRef.child(parentId).once('value');
+        if (!parentSnap.exists()) return send(res, 404, { ok: false, error: 'Komentar yang ingin dibalas tidak ditemukan.' });
+        replyTo = clean(parentSnap.val()?.username || 'Pengguna', 80);
+      }
+      const commentRef = komentarRef.push();
+      const now = Date.now();
+      const comment = { isi, waktu: now, uid: user.uid, username };
+      if (parentId) { comment.parentId = parentId; comment.replyTo = replyTo; }
+      await commentRef.set(comment);
+
+      let xp = { awarded: false, reason: 'error' };
+      try {
+        const premiumSnap = await db.ref(`premium/${user.uid}`).once('value');
+        const premiumData = premiumSnap.val();
+        const premium = !!premiumData && typeof premiumData === 'object' && !premiumData.dicabutPada &&
+          (String(premiumData.tipe || '').toLowerCase() === 'permanen' || premiumData.berakhir == null || premiumData.berakhir === '' || (Number.isFinite(Number(premiumData.berakhir)) && now < Number(premiumData.berakhir)));
+        xp = await awardXp({ database: db, uid: user.uid, activity: 'comment', premium });
+      } catch (error) { console.error('comment XP award error:', error); }
+      res.setHeader('Cache-Control', 'no-store');
+      return send(res, 200, { ok: true, commentId: commentRef.key, comment, xp });
     }
 
     // ============================================================

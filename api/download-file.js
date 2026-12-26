@@ -2,6 +2,7 @@ const admin = require('firebase-admin');
 const { readDownloadSession, consumeDownloadSession, cleanupExpiredDownloadSessions } = require('../lib/download-gate-sessions');
 const { openGateToken, isV2GateToken, consumeGateToken } = require('../lib/download-gate-token');
 const { waitUntil } = require('@vercel/functions');
+const { awardXp } = require('../lib/xp-system');
 
 function getFirebaseAdmin() {
   if (admin.apps.length) return admin.app();
@@ -102,6 +103,17 @@ async function catatDownload(database, slug) {
   waitUntil(counterPromise.catch((error) => console.error('download counter error:', error)));
 }
 
+async function catatXpDownload(database, uid, slug) {
+  if (!uid) return;
+  try {
+    const premiumSnap = await database.ref(`premium/${uid}`).once('value');
+    const premium = premiumAktif(premiumSnap.val(), Date.now());
+    await awardXp({ database, uid, activity: 'download', addonId: slug, premium });
+  } catch (error) {
+    console.error('download XP award error:', error);
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak diizinkan.' });
 
@@ -130,6 +142,7 @@ module.exports = async (req, res) => {
 
       const link = await getCatalogDownloadUrl(slug);
       await catatDownload(database, slug);
+      await catatXpDownload(database, currentUid, slug);
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ ok: true, url: link, privileged: true });
     }
@@ -157,6 +170,7 @@ module.exports = async (req, res) => {
 
       await consumeGateToken(database, gateToken, payload.expiresAt);
       await catatDownload(database, payload.slug);
+      await catatXpDownload(database, currentUid, payload.slug);
       waitUntil(cleanupExpiredDownloadSessions(database).catch((error) => {
         console.error('download gate cleanup error:', error);
       }));
@@ -198,6 +212,7 @@ module.exports = async (req, res) => {
     const link = String(session.downloadUrl);
 
     await catatDownload(database, session.slug);
+    await catatXpDownload(database, currentUid, session.slug);
     waitUntil(cleanupExpiredDownloadSessions(database).catch((error) => {
       console.error('download gate cleanup error:', error);
     }));

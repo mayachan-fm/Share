@@ -585,7 +585,28 @@ function renderKomentar(daftar, semua) {
         daftar.innerHTML = roots.map(k => buatKomentarHtml(k, 0, anak, map)).join('');
     }
     pasangTombolKomentar(anak, map);
+    muatBadgeRankKomentar(daftar, semua);
 }
+async function muatBadgeRankKomentar(daftar, semua) {
+    const uids = [...new Set(semua.map(item => item.uid).filter(Boolean))];
+    await Promise.all(uids.map(async (uid) => {
+        try {
+            const snap = await get(ref(db, `xp_rank/${uid}`));
+            if (!snap.exists()) return;
+            const data = snap.val() || {};
+            const rank = String(data.rank || '').slice(0, 30);
+            const level = Math.max(1, Number(data.level) || 1);
+            const icon = String(data.icon || '').slice(0, 8);
+            if (!rank) return;
+            daftar.querySelectorAll(`[data-rank-uid="${CSS.escape(uid)}"]`).forEach((badge) => {
+                badge.textContent = `${icon} ${rank} · Lv. ${level}`;
+                badge.hidden = false;
+                badge.title = `${rank}, Level ${level}`;
+            });
+        } catch (error) { console.warn('Rank komentar tidak dapat dimuat:', error); }
+    }));
+}
+
 function warnaNamaKomentar(username) {
     const warna = ['#ff6b6b','#4dabf7','#51cf66','#fcc419','#cc5de8','#20c997','#ff922b','#748ffc'];
     let hash = 0; const teks = String(username || 'Pengguna');
@@ -608,7 +629,7 @@ function buatKomentarHtml(komen, level, anak, map) {
             <div class="komentar-kepala">
                 <div class="komentar-pengguna">
                     ${avatar}
-                    <strong class="nama-pengguna-komentar" style="--warna-nama:${warnaNama}">@${nama}</strong>${replyInfo}
+                    <strong class="nama-pengguna-komentar" style="--warna-nama:${warnaNama}">@${nama}</strong><span class="komentar-rank" data-rank-uid="${escapeHtml(komen.uid || '')}" title="Wood, Level 1" style="font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(100,160,220,.14);border:1px solid rgba(100,160,220,.25);color:#9ecbff;white-space:nowrap">🪵 Wood · Lv. 1</span>${replyInfo}
                 </div>
                 <span>${waktu}</span>
             </div>
@@ -687,42 +708,28 @@ async function kirimBalasan(parentId, parentUsername, input, form) {
     const isi = input.value.trim();
     if (!isi || isi.length > 300 || !usuarioActual || !idAddonSekarang) return;
     try {
-        const balasanRef = push(ref(db, `komentar/${idAddonSekarang}`));
-        await set(balasanRef, {
-            isi,
-            waktu: Date.now(),
-            uid: usuarioActual.uid,
-            username: namaPublik(usuarioActual),
-            parentId,
-            replyTo: parentUsername
+        const token = await usuarioActual.getIdToken();
+        const saveResponse = await fetch('/api/notifications?action=comment_create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ addonId: idAddonSekarang, isi, parentId })
         });
-        // Server memverifikasi bahwa balasan dan komentar induk benar-benar ada,
-        // lalu menentukan penerima notifikasi dari pemilik komentar induk.
-        // Kegagalan notifikasi tidak membatalkan balasan yang sudah tersimpan.
+        const saved = await saveResponse.json().catch(() => ({}));
+        if (!saveResponse.ok || !saved.ok) { const e = new Error(saved.error || 'Balasan gagal disimpan.'); e.pesanServer = true; throw e; }
+        // Notifikasi tetap menggunakan jalur lama setelah balasan tersimpan.
         try {
-            const token = await usuarioActual.getIdToken();
             const response = await fetch('/api/notifications?action=create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                body: JSON.stringify({
-                    action: 'create',
-                    addonId: idAddonSekarang,
-                    parentId,
-                    replyId: balasanRef.key,
-                    detailSlug: slugSekarang || idAddonSekarang,
-                    namaAddon: namaAddonSekarang || ''
-                })
+                body: JSON.stringify({ addonId: idAddonSekarang, parentId, replyId: saved.commentId, detailSlug: slugSekarang || idAddonSekarang, namaAddon: namaAddonSekarang || '' })
             });
-            if (!response.ok) {
-                const result = await response.json().catch(() => ({}));
-                console.warn('Notifikasi balasan tidak terkirim:', result.error || response.status);
-            }
+            if (!response.ok) console.warn('Notifikasi balasan tidak terkirim:', response.status);
         } catch (e) { console.warn('Gagal kirim notifikasi balasan:', e); }
         form.innerHTML = '';
         tampilkanNotif('notif-komen');
     } catch (err) {
         console.error('Gagal kirim balasan:', err);
-        alert('Gagal mengirim balasan, coba lagi nanti!');
+        alert(err && err.pesanServer ? err.message : 'Gagal mengirim balasan, coba lagi nanti!');
     }
 }
 function tampilkanKartuLoginKomentar() {
@@ -767,18 +774,20 @@ function actualizarAksesKomentarFallback() {
         if (!idAddonSekarang) { alert('ID addon tidak ditemukan!'); return; }
         if (!usuarioActual) { actualizarAksesKomentar(); return; }
         try {
-            await push(ref(db, `komentar/${idAddonSekarang}`), {
-                isi: isi,
-                waktu: Date.now(),
-                uid: usuarioActual.uid,
-                username: namaPublik(usuarioActual)
+            const token = await usuarioActual.getIdToken();
+            const response = await fetch('/api/notifications?action=comment_create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ addonId: idAddonSekarang, isi })
             });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.ok) { const e = new Error(result.error || 'Komentar gagal disimpan.'); e.pesanServer = true; throw e; }
             inputKomen.value = '';
             jumlahKarakter.textContent = '0/300';
             tampilkanNotif('notif-komen');
         } catch (err) {
             console.error('Gagal kirim komentar:', err);
-            alert('Gagal mengirim komentar, coba lagi nanti!');
+            alert(err && err.pesanServer ? err.message : 'Gagal mengirim komentar, coba lagi nanti!');
         }
     });
 }

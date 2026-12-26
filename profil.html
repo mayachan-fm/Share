@@ -179,6 +179,9 @@ import {
 import { ambilDataPremium, statusPremium } from "./premium.js";
 import { avatarHtml, bukaPemilihAvatar } from "./avatar.js";
 import { ambilNotifikasi, tandaiSemuaNotifikasiDibaca, jumlahNotifikasiBelumDibaca, hapusNotifikasi } from "./notifikasi.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+const db = getDatabase(getApp());
 
 const appEl = document.getElementById("profil-app");
 // Link notifikasi hanya boleh membuka halaman internal yang dikenal.
@@ -394,6 +397,19 @@ function badgeRole(role) {
   return `<span class="badge-role role-${role}"><i class="fa ${icon}"></i> ${label}</span>`;
 }
 
+function xpToReachLevel(level) {
+  const n = Math.max(0, Math.floor(Number(level) || 1) - 1);
+  const q = Math.floor(n / 25000), r = n % 25000;
+  return 4 * n + (q === 0 ? 0 : 25000 * q * (q - 1) / 2 + q * (r + 1));
+}
+function xpRankForLevel(level) {
+  const ranks = [[100000,"Dragon Egg","🥚"],[50000,"Nether Star","⭐"],[20000,"Netherite","⬛"],[10000,"Diamond","💎"],[5000,"Lapis","🔷"],[2500,"Gold","🟡"],[1000,"Iron","⚙️"],[100,"Copper","🟠"],[50,"Coal","⚫"],[1,"Wood","🪵"]];
+  return ranks.find(item => level >= item[0]) || ranks[ranks.length - 1];
+}
+function tanggalJakarta() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
 async function tampilProfil(user, role) {
   const isStaff = role === "admin" || role === "owner";
   const nama = isStaff ? (user.email || "") : namaPublik(user);
@@ -414,6 +430,17 @@ async function tampilProfil(user, role) {
   } catch (error) {
     console.error("Gagal memuat status Premium:", error);
   }
+
+  let xpData = null;
+  try { const xpSnap = await get(ref(db, `xp_data/${user.uid}`)); xpData = xpSnap.exists() ? xpSnap.val() : null; }
+  catch (error) { console.warn("Gagal memuat data XP:", error); }
+  const totalXp = Math.max(0, Number(xpData?.totalXp) || 0);
+  const level = Math.max(1, Number(xpData?.level) || 1);
+  const xpLevelStart = xpToReachLevel(level), xpNextLevel = xpToReachLevel(level + 1);
+  const xpProgress = Math.max(0, Math.min(100, ((totalXp - xpLevelStart) / Math.max(1, xpNextLevel - xpLevelStart)) * 100));
+  const xpSisa = Math.max(0, xpNextLevel - totalXp);
+  const xpRank = xpRankForLevel(level);
+  const xpHariIni = xpData?.dailyXpDate === tanggalJakarta() ? Math.max(0, Number(xpData?.dailyXpEarned) || 0) : 0;
 
   const premiumLabel = premiumStatus.aktif
     ? (premiumStatus.permanen ? "Permanen" : "Aktif")
@@ -446,6 +473,7 @@ async function tampilProfil(user, role) {
     : "Waktu tidak diketahui";
   const ikonNotifikasi = (tipe) => {
     if (tipe === "balasan_komentar") return "fa-comment";
+    if (tipe === "level_up") return "fa-level-up";
     if (tipe === "premium_grant") return "fa-diamond";
     if (tipe === "premium_renewal") return "fa-refresh";
     if (tipe === "premium_revoke") return "fa-ban";
@@ -485,6 +513,16 @@ async function tampilProfil(user, role) {
       <div class="profil-stat-item"><span class="stat-ikon"><i class="fa ${role === "owner" ? "fa-star" : role === "admin" ? "fa-shield" : "fa-user"}"></i></span><strong>${role === "owner" ? "Owner" : role === "admin" ? "Admin" : "User"}</strong><span>Role</span></div>
       <div class="profil-stat-item"><span class="stat-ikon"><i class="fa fa-bolt"></i></span><strong>Aktif</strong><span>Status</span></div>
     </div>
+    <section class="profil-tema-box" style="margin-top:18px;border:1px solid rgba(120,180,255,.25);background:linear-gradient(145deg,rgba(70,120,190,.12),rgba(255,255,255,.02))">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><small style="color:#aaa">RANK SAAT INI</small><h3 style="margin:5px 0;font-size:20px">${xpRank[2]} ${xpRank[1]} <span style="font-size:14px;color:#aaa">Lv. ${level}</span></h3></div>
+        <div style="text-align:right"><small style="color:#aaa">TOTAL XP</small><div style="font-size:20px;font-weight:800">${totalXp.toLocaleString("id-ID")} XP</div></div>
+      </div>
+      <div style="height:9px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0 7px"><div style="height:100%;width:${xpProgress}%;background:linear-gradient(90deg,#4dabf7,#74c0fc);border-radius:99px"></div></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;color:#aaa;font-size:11px"><span>${xpProgress.toFixed(1)}% menuju Lv. ${level + 1}</span><span>${xpSisa.toLocaleString("id-ID")} XP lagi</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);font-size:12px"><span style="color:#aaa">XP diperoleh hari ini</span><strong>${xpHariIni.toLocaleString("id-ID")} XP</strong></div>
+      <details id="riwayat-xp" style="margin-top:12px"><summary style="cursor:pointer;color:#9ecbff;font-size:13px">Riwayat XP</summary><div id="daftar-riwayat-xp" style="margin-top:10px;color:#aaa;font-size:12px">Buka untuk memuat riwayat.</div></details>
+    </section>
     <div class="profil-premium ${premiumClass}">
       <div class="profil-premium-header"><strong><i class="fa fa-diamond"></i> Premium</strong><span>${premiumLabel}</span></div>
       <div class="profil-premium-grid">
@@ -560,6 +598,20 @@ async function tampilProfil(user, role) {
     ` : ""}
     <button id="logout" class="tombol-logout" type="button"><i class="fa fa-sign-out"></i> Logout</button>
   `;
+
+  const riwayatXP = document.getElementById("riwayat-xp");
+  if (riwayatXP) riwayatXP.addEventListener("toggle", async () => {
+    if (!riwayatXP.open || riwayatXP.dataset.loaded) return;
+    const wadahRiwayat = document.getElementById("daftar-riwayat-xp");
+    wadahRiwayat.textContent = "Memuat riwayat...";
+    try {
+      const snap = await get(ref(db, `riwayat_xp/${user.uid}`));
+      const raw = snap.val() || {};
+      const items = Object.entries(raw).map(([id, item]) => ({ id, ...item })).sort((a,b) => (Number(b.waktu)||0)-(Number(a.waktu)||0)).slice(0, 30);
+      wadahRiwayat.innerHTML = items.length ? items.map(item => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span>${item.aktivitas === "download" ? "Unduh addon" : "Komentar"}<small style="display:block;color:#888">${new Date(Number(item.waktu)||0).toLocaleString("id-ID")}</small></span><strong style="color:#8ce99a">+${Number(item.jumlah)||0} XP</strong></div>`).join("") : "Belum ada riwayat XP.";
+      riwayatXP.dataset.loaded = "1";
+    } catch (error) { wadahRiwayat.textContent = "Riwayat XP tidak dapat dimuat."; }
+  });
 
   const tombolAvatar = document.getElementById("ubah-avatar");
   if (tombolAvatar) {
