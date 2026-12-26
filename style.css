@@ -4610,3 +4610,8 @@ body.modal-lapor-terbuka { overflow: hidden; }
 .peringatan-akun { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(252,196,25,.12); color: #fcc419; font-size: 13px; line-height: 1.5; }
 .profil-akun-info { margin: 8px 0; font-size: 13px; line-height: 1.5; color: var(--teksAbu, #b0b0b0); }
 .profil-akun-pesan { margin: 8px 0 0; font-size: 13px; color: #ff8787; }
+
+/* === Ganti nama pengguna (akun Google) === */
+.profil-nama-box [hidden] { display: none !important; }
+.profil-nama-box input { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--batasGelap, #333); background: rgba(255,255,255,.06); color: var(--teksPutih, #fff); font-size: 14px; }
+.profil-nama-box small { display: block; margin-top: 6px; font-size: 12px; color: var(--teksAbu, #b0b0b0); }

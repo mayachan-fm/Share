@@ -63,6 +63,8 @@ export function emailKeUsername(email) {
 
 // Akun username memakai email internal. Akun Google memakai email asli,
 // jadi nama publiknya dibuat dari UID agar email/nama aslinya tidak tampil.
+const MARKER_NAMA = "https://mcaddon-6c691.firebaseapp.com/#nama-aman";
+
 export function akunUsername(user) {
   return !!(user && user.email && user.email.endsWith(DOMAIN_INTERNAL));
 }
@@ -75,15 +77,21 @@ export function namaPublik(user) {
   if (!user) return "Pengguna";
   const email = user.email || "";
   if (akunUsername(user)) return emailKeUsername(email);
-  if (punyaGoogle(user)) return "Pemain_" + user.uid.slice(0, 6).toLowerCase();
+  if (punyaGoogle(user)) {
+    // Nama pilihan disimpan di displayName oleh server dan ditandai lewat photoURL.
+    // Selama belum ditandai, displayName bisa saja nama asli dari Google, jadi tidak dipakai.
+    const dn = user.displayName || "";
+    if (user.photoURL === MARKER_NAMA && /^[A-Za-z0-9_]{3,20}$/.test(dn)) return dn;
+    return "Pemain_" + user.uid.slice(0, 6).toLowerCase();
+  }
   return emailKeUsername(email) || user.displayName || "Pengguna";
 }
 
 // Samakan displayName dengan nama publik supaya server (token) ikut memakai nama aman.
 async function pasangNamaPublik(user) {
   const nama = namaPublik(user);
-  if (user.displayName !== nama) {
-    await updateProfile(user, { displayName: nama });
+  if (user.displayName !== nama || user.photoURL !== MARKER_NAMA) {
+    await updateProfile(user, { displayName: nama, photoURL: MARKER_NAMA });
     await user.getIdToken(true);
   }
 }

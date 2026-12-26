@@ -49,6 +49,101 @@ module.exports = async (req, res) => {
     const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 
     // ============================================================
+    // action=status_nama / ubah_nama — ganti nama pengguna akun Google.
+    // Gratis 1x; berikutnya butuh "kredit ganti nama" (kolom kredit) dan
+    // jeda 30 hari. Semua aturan dicek di server, bukan di browser.
+    // Data: nama_pengguna/<uid>, nama_dipakai/<nama>, nama_ditahan/<nama>,
+    // riwayat_nama/<uid> (hanya bisa ditulis server).
+    // ============================================================
+    if (action === 'status_nama' || action === 'ubah_nama') {
+      const DOMAIN_INTERNAL = '@mcaddon-6c691.firebaseapp.com';
+      const MARKER = 'https://mcaddon-6c691.firebaseapp.com/#nama-aman';
+      const JEDA_MS = 30 * 24 * 60 * 60 * 1000;
+      const TAHAN_MS = 7 * 24 * 60 * 60 * 1000;
+      const DILARANG = ['administrator', 'dukungan', 'support', 'sistem', 'system', 'mcaddon', 'mcshare', 'share', 'official', 'resmi', 'anonim', 'anonymous', 'null', 'undefined'];
+      const akun = await admin.auth().getUser(user.uid);
+      const google = (akun.providerData || []).some((p) => p.providerId === 'google.com');
+      if (!google || String(akun.email || '').endsWith(DOMAIN_INTERNAL)) {
+        return send(res, 403, { ok: false, error: 'Ganti nama hanya untuk akun Google.' });
+      }
+      const sekarang = Date.now();
+      const namaAwal = 'Pemain_' + user.uid.slice(0, 6).toLowerCase();
+      const stRef = db.ref(`nama_pengguna/${user.uid}`);
+      const st = (await stRef.once('value')).val() || null;
+      const jumlah = Number(st?.jumlahGanti) || 0;
+      const kredit = Number(st?.kredit) || 0;
+      const terakhir = Number(st?.terakhir) || 0;
+      // Selama belum ditandai aman, displayName bisa berisi nama asli dari Google: jangan dipakai.
+      const namaSekarang = akun.photoURL === MARKER ? String(akun.displayName || namaAwal) : namaAwal;
+      const gratis = jumlah === 0;
+      const tungguSampai = !gratis && kredit > 0 && terakhir + JEDA_MS > sekarang ? terakhir + JEDA_MS : 0;
+      const boleh = gratis || (kredit > 0 && !tungguSampai);
+      const alasan = boleh ? '' : (tungguSampai ? 'Ganti nama berikutnya belum bisa dilakukan, tunggu jeda 30 hari.' : 'Ganti nama berikutnya butuh kredit ganti nama.');
+
+      if (action === 'status_nama') {
+        return send(res, 200, { ok: true, nama: namaSekarang, gratis, kredit, boleh, tungguSampai, alasan });
+      }
+
+      if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Method tidak diizinkan.' });
+      if (!boleh) return send(res, 403, { ok: false, error: alasan });
+      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+      const nama = clean(body.nama, 40);
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(nama)) {
+        return send(res, 400, { ok: false, error: 'Nama harus 3–20 karakter: huruf, angka, dan garis bawah (_).' });
+      }
+      const kunci = nama.toLowerCase();
+      if (kunci.startsWith('pemain_') || DILARANG.includes(kunci) || /^(admin|owner|staff|staf|moderator|mod)(_|\d|$)/.test(kunci)) {
+        return send(res, 400, { ok: false, error: 'Nama ini tidak boleh dipakai.' });
+      }
+      if (kunci === namaSekarang.toLowerCase()) {
+        return send(res, 400, { ok: false, error: 'Nama baru sama dengan nama sekarang.' });
+      }
+      // 1) tidak boleh sama dengan username akun biasa
+      try {
+        await admin.auth().getUserByEmail(kunci + DOMAIN_INTERNAL);
+        return send(res, 409, { ok: false, error: 'Nama ini sudah dipakai.' });
+      } catch (e) {
+        if (e.code !== 'auth/user-not-found') throw e;
+      }
+      // 2) nama yang baru dilepas ditahan sementara
+      const tahan = (await db.ref(`nama_ditahan/${kunci}`).once('value')).val();
+      if (tahan && tahan.uid !== user.uid && Number(tahan.sampai) > sekarang) {
+        return send(res, 409, { ok: false, error: 'Nama ini baru saja dilepas, coba lagi beberapa hari lagi.' });
+      }
+      // 3) pesan nama secara atomik (dua orang tidak bisa mengambil nama yang sama)
+      const pesan = await db.ref(`nama_dipakai/${kunci}`).transaction((cur) => (cur ? undefined : user.uid));
+      if (!pesan.committed) return send(res, 409, { ok: false, error: 'Nama ini sudah dipakai.' });
+      const lepasNama = () => db.ref(`nama_dipakai/${kunci}`).remove().catch(() => {});
+      // 4) pakai jatah ganti nama secara atomik (mencegah dua permintaan bersamaan)
+      const jatah = await stRef.transaction((cur) => {
+        const c = cur || {};
+        const j = Number(c.jumlahGanti) || 0;
+        const k = Number(c.kredit) || 0;
+        const t = Number(c.terakhir) || 0;
+        if (j > 0 && (k <= 0 || t + JEDA_MS > sekarang)) return undefined;
+        return { ...c, nama, jumlahGanti: j + 1, kredit: j === 0 ? k : k - 1, terakhir: sekarang };
+      });
+      if (!jatah.committed) { await lepasNama(); return send(res, 403, { ok: false, error: 'Ganti nama berikutnya butuh kredit ganti nama.' }); }
+      try {
+        await admin.auth().updateUser(user.uid, { displayName: nama, photoURL: MARKER });
+      } catch (e) {
+        await lepasNama();
+        await (st ? stRef.set(st) : stRef.remove()).catch(() => {});
+        throw e;
+      }
+      const kunciLama = namaSekarang.toLowerCase();
+      const pembaruan = {};
+      if (/^[a-z0-9_]{3,20}$/.test(kunciLama) && !kunciLama.startsWith('pemain_')) {
+        pembaruan[`nama_dipakai/${kunciLama}`] = null;
+        pembaruan[`nama_ditahan/${kunciLama}`] = { uid: user.uid, sampai: sekarang + TAHAN_MS };
+      }
+      const idRiwayat = db.ref(`riwayat_nama/${user.uid}`).push().key;
+      pembaruan[`riwayat_nama/${user.uid}/${idRiwayat}`] = { dari: namaSekarang, ke: nama, waktu: sekarang };
+      await db.ref().update(pembaruan);
+      return send(res, 200, { ok: true, nama });
+    }
+
+    // ============================================================
     // action=create — notifikasi hanya boleh dibuat untuk balasan komentar
     // yang benar-benar tersimpan di Firebase. Target UID, teks, tipe, dan link
     // tidak dipercaya dari client; semuanya diverifikasi/dibentuk di server.

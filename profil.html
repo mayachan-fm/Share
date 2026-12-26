@@ -173,7 +173,8 @@ import {
   masukDenganGoogle,
   tautkanGoogle,
   namaPublik,
-  punyaGoogle
+  punyaGoogle,
+  akunUsername
 } from "./auth.js";
 import { ambilDataPremium, statusPremium } from "./premium.js";
 import { avatarHtml, bukaPemilihAvatar } from "./avatar.js";
@@ -493,6 +494,17 @@ async function tampilProfil(user, role) {
       </div>
       ${premiumStatus.aktif && !premiumStatus.permanen && premiumStatus.sisaMs <= 3 * 24 * 60 * 60 * 1000 ? `<p class="profil-premium-warning"><i class="fa fa-exclamation-triangle"></i> Premium akan segera berakhir.</p>` : ""}
     </div>
+    ${(!isStaff && punyaGoogle(user) && !akunUsername(user)) ? `<div class="profil-tema-box profil-nama-box">
+      <strong><i class="fa fa-id-badge"></i> Nama pengguna</strong>
+      <p class="profil-akun-info" id="info-nama">Memuat...</p>
+      <button type="button" id="buka-ganti-nama" class="tombol-sekunder" hidden>Ganti nama</button>
+      <form id="form-nama" hidden>
+        <input id="input-nama" type="text" minlength="3" maxlength="20" autocomplete="off" placeholder="Nama baru (3–20 karakter)" required>
+        <small>Huruf, angka, dan garis bawah (_). Penggantian ini tidak bisa dibatalkan.</small>
+        <button type="submit" class="tombol-utama" style="width:100%;margin-top:8px">Simpan nama</button>
+      </form>
+      <p id="pesan-nama" role="status" class="profil-akun-pesan"></p>
+    </div>` : ""}
     ${isStaff ? "" : `<div class="profil-tema-box profil-akun-box">
       <strong><i class="fa fa-shield"></i> Keamanan akun</strong>
       ${punyaGoogle(user)
@@ -555,6 +567,57 @@ async function tampilProfil(user, role) {
       uid: user.uid,
       onUbah: () => { document.querySelector(".profil-avatar-dalam").innerHTML = avatarHtml({ nama, uid: user.uid, milik: true, ukuran: "lg" }); }
     }));
+  }
+
+  const formNama = document.getElementById("form-nama");
+  if (formNama) {
+    const info = document.getElementById("info-nama");
+    const tombolBuka = document.getElementById("buka-ganti-nama");
+    const inputNama = document.getElementById("input-nama");
+    const pesanNama = document.getElementById("pesan-nama");
+    const panggil = async (aksi, badan) => {
+      const token = await user.getIdToken();
+      const res = await fetch("/api/notifications" + (badan ? "" : "?action=" + aksi), {
+        method: badan ? "POST" : "GET",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: badan ? JSON.stringify({ action: aksi, ...badan }) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Permintaan gagal.");
+      return data;
+    };
+    (async () => {
+      try {
+        const s = await panggil("status_nama");
+        let teks = "Nama kamu sekarang: " + s.nama + ". ";
+        if (s.gratis) teks += "Kamu bisa mengganti nama 1 kali gratis.";
+        else if (s.boleh) teks += "Kamu punya " + s.kredit + " kredit ganti nama.";
+        else if (s.tungguSampai) teks += "Ganti nama berikutnya bisa dilakukan mulai " + new Date(s.tungguSampai).toLocaleDateString("id-ID") + ".";
+        else teks += "Ganti nama berikutnya butuh kredit ganti nama.";
+        info.textContent = teks;
+        tombolBuka.hidden = !s.boleh;
+      } catch (error) {
+        info.textContent = "Status nama tidak bisa dimuat. Muat ulang halaman.";
+      }
+    })();
+    tombolBuka.addEventListener("click", () => { formNama.hidden = false; tombolBuka.hidden = true; inputNama.focus(); });
+    formNama.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = inputNama.value.trim();
+      pesanNama.textContent = "";
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(nama)) { pesanNama.textContent = "Nama harus 3–20 karakter: huruf, angka, dan garis bawah (_)."; return; }
+      const tombolSimpan = formNama.querySelector("button[type=submit]");
+      tombolSimpan.disabled = true;
+      try {
+        await panggil("ubah_nama", { nama });
+        await user.getIdToken(true);
+        await user.reload();
+        await tampilProfil(user, role);
+      } catch (error) {
+        pesanNama.textContent = error.message;
+        tombolSimpan.disabled = false;
+      }
+    });
   }
 
   const tombolTautan = document.getElementById("tautkan-google");
