@@ -12,6 +12,7 @@ const firebaseConfig = {
 };
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { auth, onAuthStateChanged, ambilRole } from "./auth.js";
+import { avatarHtml } from "./avatar.js";
 import { cekAksesDownload } from "./download-access.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
 import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
@@ -600,11 +601,13 @@ function buatKomentarHtml(komen, level, anak, map) {
     const anakKomentar = anak.get(komen.id) || [];
     const jumlahBalasan = hitungSemuaBalasan(komen.id, anak);
     const margin = Math.min(level, 6) * 22;
+    const avatar = avatarHtml({ nama: namaMentah, uid: komen.uid, milik: !!komen.uid && komen.uid === (auth.currentUser && auth.currentUser.uid), ukuran: 'sm' });
     const replyInfo = komen.replyTo ? `<span class="komentar-membalas">membalas @${escapeHtml(komen.replyTo)}</span>` : '';
     return `
         <div class="item-komentar item-komentar-level-${Math.min(level, 6)}" data-id="${escapeHtml(komen.id)}" style="--indent:${margin}px">
             <div class="komentar-kepala">
                 <div class="komentar-pengguna">
+                    ${avatar}
                     <strong class="nama-pengguna-komentar" style="--warna-nama:${warnaNama}">@${nama}</strong>${replyInfo}
                 </div>
                 <span>${waktu}</span>

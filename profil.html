@@ -172,6 +172,7 @@ import {
   ambilRole
 } from "./auth.js";
 import { ambilDataPremium, statusPremium } from "./premium.js";
+import { avatarHtml, bukaPemilihAvatar } from "./avatar.js";
 import { ambilNotifikasi, tandaiSemuaNotifikasiDibaca, jumlahNotifikasiBelumDibaca, hapusNotifikasi } from "./notifikasi.js";
 
 const appEl = document.getElementById("profil-app");
@@ -435,8 +436,9 @@ async function tampilProfil(user, role) {
   appEl.innerHTML = `
     <div class="profil-kepala">
       <div class="profil-avatar-besar ${premiumStatus.aktif ? "premium-ring" : "role-" + role}">
-        <div class="profil-avatar-dalam"><i class="fa ${isStaff ? "fa-shield" : "fa-user"} fa-fw"></i></div>
+        <div class="profil-avatar-dalam">${avatarHtml({ nama, uid: user.uid, milik: true, ukuran: "lg" })}</div>
         <span class="profil-online-dot" title="Akun aktif"></span>
+        <button type="button" id="ubah-avatar" class="avatar-ubah" aria-label="Ubah foto profil" title="Ubah foto profil"><i class="fa fa-camera"></i></button>
       </div>
       <h2 class="profil-nama-besar">${isStaff ? escapeHtml(nama) : "@" + escapeHtml(nama)}${premiumStatus.aktif ? ' <i class="fa fa-crown profil-mahkota" title="Premium"></i>' : ""}</h2>
       <div class="profil-badge-row">
@@ -506,6 +508,14 @@ async function tampilProfil(user, role) {
     ` : ""}
     <button id="logout" class="tombol-logout" type="button"><i class="fa fa-sign-out"></i> Logout</button>
   `;
+
+  const tombolAvatar = document.getElementById("ubah-avatar");
+  if (tombolAvatar) {
+    tombolAvatar.addEventListener("click", () => bukaPemilihAvatar({
+      uid: user.uid,
+      onUbah: () => { document.querySelector(".profil-avatar-dalam").innerHTML = avatarHtml({ nama, uid: user.uid, milik: true, ukuran: "lg" }); }
+    }));
+  }
 
   const tombolNotifikasi = document.getElementById("tandai-notifikasi");
   if (tombolNotifikasi) {
