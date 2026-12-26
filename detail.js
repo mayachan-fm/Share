@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: "1:769674524186:web:05e8c5f4e34867980b03a3"
 };
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-import { auth, onAuthStateChanged, ambilRole } from "./auth.js";
+import { auth, onAuthStateChanged, ambilRole, namaPublik } from "./auth.js";
 import { avatarHtml } from "./avatar.js";
 import { cekAksesDownload } from "./download-access.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
@@ -692,7 +692,7 @@ async function kirimBalasan(parentId, parentUsername, input, form) {
             isi,
             waktu: Date.now(),
             uid: usuarioActual.uid,
-            username: usuarioActual.email ? usuarioActual.email.split('@')[0] : 'Pengguna',
+            username: namaPublik(usuarioActual),
             parentId,
             replyTo: parentUsername
         });
@@ -771,7 +771,7 @@ function actualizarAksesKomentarFallback() {
                 isi: isi,
                 waktu: Date.now(),
                 uid: usuarioActual.uid,
-                username: usuarioActual.email ? usuarioActual.email.split('@')[0] : 'Pengguna'
+                username: namaPublik(usuarioActual)
             });
             inputKomen.value = '';
             jumlahKarakter.textContent = '0/300';

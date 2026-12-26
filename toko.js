@@ -5,7 +5,7 @@
 // - Transaksi tetap di luar web (WhatsApp / situs penjual)
 // - Tidak ada serverless function baru di sini.
 // ==============================================
-import { auth, db, onAuthStateChanged } from "./auth.js";
+import { auth, db, onAuthStateChanged, namaPublik } from "./auth.js";
 import { ref, get, push, set, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 
 let penggunaToko = null;
@@ -277,7 +277,7 @@ function pasangModalLapor() {
         tombol.disabled = true;
         tombol.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim…';
         try {
-            const usernamePelapor = (penggunaToko.email || "").split("@")[0] || penggunaToko.displayName || "Pengguna";
+            const usernamePelapor = namaPublik(penggunaToko);
             const baruRef = push(ref(db, "toko_laporan"));
             await set(baruRef, {
                 produkKey: produk.key,
@@ -420,7 +420,7 @@ function pasangFormProduk() {
         tombol.disabled = true;
         tombol.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim…';
         try {
-            const username = (penggunaToko.email || "").split("@")[0] || penggunaToko.displayName || "Kreator";
+            const username = namaPublik(penggunaToko);
             const baruRef = push(ref(db, "toko_ajuan"));
             await set(baruRef, {
                 nama, kategori, deskripsi, harga, gambar,

@@ -5,7 +5,7 @@
 // - Tampil publik hanya setelah Owner menyetujui.
 // - Tidak ada serverless function baru di sini.
 // ==============================================
-import { auth, db, onAuthStateChanged } from "./auth.js";
+import { auth, db, onAuthStateChanged, namaPublik } from "./auth.js";
 import { ref, get, push, set, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 
 let penggunaRequest = null;
@@ -195,7 +195,7 @@ function pasangFormRequest() {
         tombol.disabled = true;
         tombol.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim…';
         try {
-            const username = (penggunaRequest.email || "").split("@")[0] || penggunaRequest.displayName || "Pengguna";
+            const username = namaPublik(penggunaRequest);
             const baruRef = push(ref(db, "request_ajuan"));
             await set(baruRef, {
                 jenis, nama, gambar, file, deskripsi, ukuran,

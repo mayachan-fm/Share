@@ -169,7 +169,11 @@ import {
   validasiUsername,
   usernameKeEmail,
   emailKeUsername,
-  ambilRole
+  ambilRole,
+  masukDenganGoogle,
+  tautkanGoogle,
+  namaPublik,
+  punyaGoogle
 } from "./auth.js";
 import { ambilDataPremium, statusPremium } from "./premium.js";
 import { avatarHtml, bukaPemilihAvatar } from "./avatar.js";
@@ -241,6 +245,10 @@ function pesanError(error) {
   if (code.includes("operation-not-allowed")) return "Metode Email/Password belum diizinkan di Firebase.";
   if (code.includes("network-request-failed")) return "Koneksi ke Firebase gagal. Periksa internet/CDN.";
   if (code.includes("invalid-api-key") || code.includes("app-not-authorized") || code.includes("api-key-not-valid")) return "Konfigurasi/API key Firebase ditolak. Kode: " + code;
+  if (code.includes("popup-blocked")) return "Popup diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.";
+  if (code.includes("account-exists-with-different-credential")) return "Email ini sudah dipakai dengan cara masuk lain.";
+  if (code.includes("credential-already-in-use")) return "Akun Google ini sudah terhubung ke akun lain.";
+  if (code.includes("provider-already-linked")) return "Google sudah tertaut ke akunmu.";
   if (code.includes("unauthorized-domain")) return "Domain ini belum diizinkan Firebase. Tambahkan domain website di Firebase Authentication.";
   return `Firebase: ${code || "unknown-error"}${raw ? " — " + raw : ""}`;
 }
@@ -263,6 +271,11 @@ function tampilForm(judul, teksTombol) {
       <button type="button" class="${staf ? "aktif" : ""}" id="login-staff">Admin / Owner</button>
     </div>
 
+    ${!staf ? `
+      <button type="button" id="masuk-google" class="tombol-google"><i class="fa fa-google"></i> Lanjutkan dengan Google</button>
+      <p class="pemisah-atau"><span>atau pakai username</span></p>
+    ` : ""}
+
     <form id="form-akun" class="form-akun" novalidate>
       ${staf ? `
         <label for="email">Email</label>
@@ -275,6 +288,7 @@ function tampilForm(judul, teksTombol) {
       <label for="password">Password</label>
       <input id="password" name="password" type="password" minlength="6" autocomplete="${staf ? "current-password" : "current-password"}" placeholder="Minimal 6 karakter" required>
       <div id="pesan-akun" class="pesan-akun" role="alert"></div>
+      ${!staf && mode === "register" ? `<p class="peringatan-akun"><i class="fa fa-exclamation-triangle"></i> Daftar dengan username tidak memakai email, jadi kami tidak bisa mereset passwordmu. Catat username dan passwordmu, atau tautkan Google di profil setelah masuk.</p>` : ""}
       <button class="tombol-utama tombol-akun" type="submit">${teksTombol}</button>
     </form>
 
@@ -283,6 +297,7 @@ function tampilForm(judul, teksTombol) {
         ${mode === "login" ? "Belum punya akun? Daftar" : "Sudah punya akun? Masuk"}
       </button>
       <p class="catatan-staf"><i class="fa fa-info-circle"></i> Admin dan Owner tidak mendaftar dari halaman ini.</p>
+      <p class="catatan-staf"><i class="fa fa-lock"></i> Dengan masuk, kamu menyetujui <a href="/privasi.html">Kebijakan Privasi</a>.</p>
     ` : `
       <button id="kembali-user" class="tombol-sekunder" type="button">Kembali ke login User</button>
       <p class="catatan-staf"><i class="fa fa-lock"></i> Akses Admin / Owner hanya untuk akun yang telah diberi role.</p>
@@ -290,6 +305,23 @@ function tampilForm(judul, teksTombol) {
   `;
 
   document.getElementById("login-user").addEventListener("click", () => pilihJenisLogin("user"));
+  const tombolGoogle = document.getElementById("masuk-google");
+  if (tombolGoogle) {
+    tombolGoogle.addEventListener("click", async () => {
+      const pesan = document.getElementById("pesan-akun");
+      tombolGoogle.disabled = true;
+      pesan.textContent = "";
+      try {
+        await masukDenganGoogle();
+      } catch (error) {
+        if (error?.code !== "auth/popup-closed-by-user" && error?.code !== "auth/cancelled-popup-request") {
+          console.error("Google Auth:", error);
+          pesan.textContent = pesanError(error);
+        }
+        tombolGoogle.disabled = false;
+      }
+    });
+  }
   document.getElementById("login-staff").addEventListener("click", () => pilihJenisLogin("staff"));
 
   if (staf) {
@@ -363,7 +395,7 @@ function badgeRole(role) {
 
 async function tampilProfil(user, role) {
   const isStaff = role === "admin" || role === "owner";
-  const nama = isStaff ? (user.email || "") : emailKeUsername(user.email);
+  const nama = isStaff ? (user.email || "") : namaPublik(user);
   const likeKey = `sudahLike_${user.uid}`;
   let jumlahDisukai = 0;
   try {
@@ -461,6 +493,14 @@ async function tampilProfil(user, role) {
       </div>
       ${premiumStatus.aktif && !premiumStatus.permanen && premiumStatus.sisaMs <= 3 * 24 * 60 * 60 * 1000 ? `<p class="profil-premium-warning"><i class="fa fa-exclamation-triangle"></i> Premium akan segera berakhir.</p>` : ""}
     </div>
+    ${isStaff ? "" : `<div class="profil-tema-box profil-akun-box">
+      <strong><i class="fa fa-shield"></i> Keamanan akun</strong>
+      ${punyaGoogle(user)
+        ? `<p class="profil-akun-info"><i class="fa fa-check-circle"></i> Google sudah tertaut. Kamu bisa masuk dengan Google.</p>`
+        : `<p class="profil-akun-info">Akun ini belum punya email, jadi password tidak bisa direset. Tautkan Google agar akunmu bisa dipulihkan.</p>
+           <button type="button" id="tautkan-google" class="tombol-utama" style="width:100%"><i class="fa fa-google"></i> Tautkan Google</button>
+           <p id="pesan-tautan" role="status" class="profil-akun-pesan"></p>`}
+    </div>`}
     ${role === 'owner' ? '' : `<form id="form-token-premium" class="profil-tema-box">
       <strong><i class="fa fa-ticket"></i> Token Premium</strong>
       <p style="margin:8px 0;font-size:12px;color:#999">Masukkan token untuk mendapatkan Premium gratis.</p>
@@ -515,6 +555,24 @@ async function tampilProfil(user, role) {
       uid: user.uid,
       onUbah: () => { document.querySelector(".profil-avatar-dalam").innerHTML = avatarHtml({ nama, uid: user.uid, milik: true, ukuran: "lg" }); }
     }));
+  }
+
+  const tombolTautan = document.getElementById("tautkan-google");
+  if (tombolTautan) {
+    tombolTautan.addEventListener("click", async () => {
+      const pesan = document.getElementById("pesan-tautan");
+      tombolTautan.disabled = true;
+      pesan.textContent = "";
+      try {
+        await tautkanGoogle(user);
+        tombolTautan.closest(".profil-akun-box").querySelector(".profil-akun-info").textContent = "Google sudah tertaut. Kamu bisa masuk dengan Google.";
+        tombolTautan.remove();
+        pesan.remove();
+      } catch (error) {
+        if (error?.code !== "auth/popup-closed-by-user" && error?.code !== "auth/cancelled-popup-request") pesan.textContent = pesanError(error);
+        tombolTautan.disabled = false;
+      }
+    });
   }
 
   const tombolNotifikasi = document.getElementById("tandai-notifikasi");

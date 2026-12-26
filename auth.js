@@ -9,7 +9,11 @@ import {
   signOut,
   onAuthStateChanged,
   setPersistence,
-  browserLocalPersistence
+  browserLocalPersistence,
+  GoogleAuthProvider,
+  signInWithPopup,
+  linkWithPopup,
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import {
   getDatabase,
@@ -55,6 +59,44 @@ export function usernameKeEmail(username) {
 export function emailKeUsername(email) {
   if (!email) return "";
   return email.split("@")[0];
+}
+
+// Akun username memakai email internal. Akun Google memakai email asli,
+// jadi nama publiknya dibuat dari UID agar email/nama aslinya tidak tampil.
+export function akunUsername(user) {
+  return !!(user && user.email && user.email.endsWith(DOMAIN_INTERNAL));
+}
+
+export function punyaGoogle(user) {
+  return !!(user && (user.providerData || []).some((p) => p.providerId === "google.com"));
+}
+
+export function namaPublik(user) {
+  if (!user) return "Pengguna";
+  const email = user.email || "";
+  if (akunUsername(user)) return emailKeUsername(email);
+  if (punyaGoogle(user)) return "Pemain_" + user.uid.slice(0, 6).toLowerCase();
+  return emailKeUsername(email) || user.displayName || "Pengguna";
+}
+
+// Samakan displayName dengan nama publik supaya server (token) ikut memakai nama aman.
+async function pasangNamaPublik(user) {
+  const nama = namaPublik(user);
+  if (user.displayName !== nama) {
+    await updateProfile(user, { displayName: nama });
+    await user.getIdToken(true);
+  }
+}
+
+export async function masukDenganGoogle() {
+  const hasil = await signInWithPopup(auth, new GoogleAuthProvider());
+  try { await pasangNamaPublik(hasil.user); } catch (error) { console.warn("Nama publik:", error); }
+  return hasil.user;
+}
+
+export async function tautkanGoogle(user) {
+  await linkWithPopup(user, new GoogleAuthProvider());
+  try { await pasangNamaPublik(user); } catch (error) { console.warn("Nama publik:", error); }
 }
 
 /*

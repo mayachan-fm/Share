@@ -4600,3 +4600,13 @@ body.modal-lapor-terbuka { overflow: hidden; }
 .avatar-pilihan svg { width: 100%; height: 100%; display: block; }
 .avatar-pilihan.aktif, .avatar-pilihan:focus-visible, .avatar-pilihan:hover { border-color: var(--merahUtama, #ff3b30); }
 .avatar-modal-pesan { min-height: 18px; margin: 12px 0 0; font-size: 13px; color: var(--teksAbu, #b0b0b0); }
+
+
+/* === Login Google dan keamanan akun === */
+.tombol-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; color: #1f1f1f; font-weight: 700; font-size: 15px; cursor: pointer; margin-bottom: 4px; }
+.tombol-google:disabled { opacity: .6; cursor: default; }
+.pemisah-atau { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 12px; color: var(--teksAbu, #b0b0b0); }
+.pemisah-atau::before, .pemisah-atau::after { content: ""; flex: 1; height: 1px; background: var(--batasGelap, #333); }
+.peringatan-akun { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(252,196,25,.12); color: #fcc419; font-size: 13px; line-height: 1.5; }
+.profil-akun-info { margin: 8px 0; font-size: 13px; line-height: 1.5; color: var(--teksAbu, #b0b0b0); }
+.profil-akun-pesan { margin: 8px 0 0; font-size: 13px; color: #ff8787; }
