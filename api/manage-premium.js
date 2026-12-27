@@ -1,5 +1,7 @@
 const admin = require('firebase-admin');
 const { catatAktivitas } = require('../lib/activity');
+const { levelFromXp, getRank } = require('../lib/xp-system');
+const { namaPublikAkun } = require('../lib/nama-publik');
 
 // === Konfigurasi GitHub untuk iklan.json (TIDAK menambah function API baru) ===
 const OWNER = 'mayachan-fm';
@@ -327,6 +329,23 @@ module.exports = async (req, res) => {
         });
         if (Object.keys(cermin).length) await db.ref().update(cermin);
       } catch (e) { console.warn('Sinkron premium_publik gagal:', e.message); }
+      // Salin XP lama (50 teratas) ke xp_rank agar papan peringkat di halaman depan terisi.
+      try {
+        const xpSnap = await db.ref('xp_data').once('value');
+        const daftarXp = [];
+        xpSnap.forEach((c) => { const d = c.val() || {}; if (Number(d.totalXp) > 0) daftarXp.push([c.key, d]); });
+        daftarXp.sort((a, b) => Number(b[1].totalXp) - Number(a[1].totalXp));
+        const peringkat = {};
+        for (const [uid, d] of daftarXp.slice(0, 50)) {
+          let nama = null;
+          try { nama = namaPublikAkun(await admin.auth().getUser(uid)); } catch (e) { /* nama opsional */ }
+          const totalXp = Number(d.totalXp);
+          const level = Number(d.level) || levelFromXp(totalXp);
+          const rank = getRank(level);
+          peringkat[`xp_rank/${uid}`] = { level, rank: rank.name, icon: rank.icon, totalXp, ...(nama ? { nama } : {}) };
+        }
+        if (Object.keys(peringkat).length) await db.ref().update(peringkat);
+      } catch (e) { console.warn('Sinkron xp_rank gagal:', e.message); }
     }
     if (action === 'list') return send(res, 200, {ok:true, premium: await buildPremiumList(), history: await buildPremiumHistory(100)});
 
