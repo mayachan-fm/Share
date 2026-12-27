@@ -228,8 +228,8 @@ function buatKolomPeringkat(items, renderItem, className) {
     const samping = items.slice(3, 5);
     return `
         <div class="hero-ranking-columns ${className || ''}">
-            <div class="hero-ranking-primary">${utama.map(renderItem).join('')}</div>
-            <div class="hero-ranking-secondary">${samping.map(renderItem).join('')}</div>
+            <div class="hero-ranking-primary">${utama.map((item, index) => renderItem(item, index)).join('')}</div>
+            <div class="hero-ranking-secondary">${samping.map((item, index) => renderItem(item, index + utama.length + 0)).join('')}</div>
         </div>`;
 }
 

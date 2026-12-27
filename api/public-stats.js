@@ -41,8 +41,9 @@ async function hitungTotalPengguna() {
 
 async function ambilTopPemain() {
   const db = admin.database();
-  // XP total hanya dibaca server untuk pengurutan; tidak pernah dikirim ke browser.
-  const snap = await db.ref('xp_data').orderByChild('totalXp').limitToLast(5).once('value');
+  // Ambil semua catatan XP agar akun tanpa XP atau akun yang sudah tidak ada
+  // tidak membuat hasil akhir berhenti di bawah lima pemain valid.
+  const snap = await db.ref('xp_data').orderByChild('totalXp').once('value');
   const rows = [];
   snap.forEach((child) => {
     const value = child.val() || {};
@@ -50,7 +51,10 @@ async function ambilTopPemain() {
     if (totalXp > 0) rows.push({ uid: child.key, totalXp, level: Math.max(1, Number(value.level) || 1) });
   });
   rows.sort((a, b) => b.totalXp - a.totalXp || b.level - a.level);
-  const hasil = await Promise.all(rows.slice(0, 5).map(async (row) => {
+
+  const hasil = [];
+  for (const row of rows) {
+    if (hasil.length >= 5) break;
     try {
       const akun = await admin.auth().getUser(row.uid);
       const email = String(akun.email || '');
@@ -68,12 +72,12 @@ async function ambilTopPemain() {
       }
       const rankSnap = await db.ref(`xp_rank/${row.uid}`).once('value');
       const rank = rankSnap.val() || {};
-      return { nama, level: row.level, rank: String(rank.rank || 'Wood'), icon: String(rank.icon || '🪵') };
-    } catch (_) {
-      return null;
+      hasil.push({ nama, level: row.level, rank: String(rank.rank || 'Wood'), icon: String(rank.icon || '🪵') });
+    } catch (error) {
+      // Lewati akun yang sudah tidak tersedia; lanjutkan mencari kandidat berikutnya.
     }
-  }));
-  return hasil.filter(Boolean).slice(0, 5);
+  }
+  return hasil;
 }
 
 module.exports = async (req, res) => {
