@@ -39,6 +39,43 @@ async function hitungTotalPengguna() {
   return total;
 }
 
+async function ambilTopPemain() {
+  const db = admin.database();
+  // XP total hanya dibaca server untuk pengurutan; tidak pernah dikirim ke browser.
+  const snap = await db.ref('xp_data').orderByChild('totalXp').limitToLast(5).once('value');
+  const rows = [];
+  snap.forEach((child) => {
+    const value = child.val() || {};
+    const totalXp = Math.max(0, Number(value.totalXp) || 0);
+    if (totalXp > 0) rows.push({ uid: child.key, totalXp, level: Math.max(1, Number(value.level) || 1) });
+  });
+  rows.sort((a, b) => b.totalXp - a.totalXp || b.level - a.level);
+  const hasil = await Promise.all(rows.slice(0, 5).map(async (row) => {
+    try {
+      const akun = await admin.auth().getUser(row.uid);
+      const email = String(akun.email || '');
+      const domainInternal = '@mcaddon-6c691.firebaseapp.com';
+      const marker = 'https://mcaddon-6c691.firebaseapp.com/#nama-aman';
+      let nama = '';
+      if (email.endsWith(domainInternal)) {
+        nama = email.slice(0, -domainInternal.length);
+      } else if (akun.photoURL === marker && /^[A-Za-z0-9_]{3,20}$/.test(akun.displayName || '')) {
+        nama = akun.displayName;
+      } else if ((akun.providerData || []).some((provider) => provider.providerId === 'google.com')) {
+        nama = `Pemain_${row.uid.slice(0, 6).toLowerCase()}`;
+      } else {
+        nama = (email.split('@')[0] || `Pemain_${row.uid.slice(0, 6).toLowerCase()}`).slice(0, 24);
+      }
+      const rankSnap = await db.ref(`xp_rank/${row.uid}`).once('value');
+      const rank = rankSnap.val() || {};
+      return { nama, level: row.level, rank: String(rank.rank || 'Wood'), icon: String(rank.icon || '🪵') };
+    } catch (_) {
+      return null;
+    }
+  }));
+  return hasil.filter(Boolean).slice(0, 5);
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
     return res.status(405).json({ ok: false, error: 'Method tidak diizinkan.' });
@@ -46,9 +83,9 @@ module.exports = async (req, res) => {
 
   try {
     getFirebaseAdmin();
-    const totalPengguna = await hitungTotalPengguna();
+    const [totalPengguna, topPemain] = await Promise.all([hitungTotalPengguna(), ambilTopPemain()]);
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-    return res.status(200).json({ ok: true, totalPengguna });
+    return res.status(200).json({ ok: true, totalPengguna, topPemain });
   } catch (error) {
     console.error('public-stats error:', error);
     return res.status(500).json({ ok: false, error: 'Gagal membaca jumlah pengguna.' });

@@ -193,6 +193,7 @@ async function muatTotalPengguna() {
             });
         }
         if (el) el.textContent = data.totalPengguna;
+        renderHeroTopPemain(Array.isArray(data.topPemain) ? data.topPemain : []);
     } catch (_) {
         // Gagal ambil? biarkan tetap 0 / apa adanya, tidak ganggu yang lain.
     }
@@ -219,6 +220,93 @@ function tampilkanAddonDisukaiDariUrl() {
     document.querySelector(".daftar-addon")?.scrollIntoView({ behavior: "smooth", block: "start" });
     return true;
 }
+// ==============================================
+// HERO CAROUSEL — papan peringkat pemain & addon
+// ==============================================
+function renderHeroTopPemain(pemain) {
+    const wadah = document.getElementById('hero-ranking-pengguna');
+    if (!wadah) return;
+    if (!pemain.length) {
+        wadah.innerHTML = '<div class="hero-ranking-empty">Belum ada data peringkat pemain.</div>';
+        return;
+    }
+    wadah.innerHTML = pemain.map((item, index) => `
+        <div class="hero-ranking-row">
+            <span class="hero-ranking-number ${index < 3 ? `posisi-${index + 1}` : ''}">${index + 1}</span>
+            <span class="hero-ranking-main"><strong>${escapeTeks(item.nama || 'Pemain')}</strong><small>${escapeTeks(item.rank || 'Wood')}</small></span>
+            <span class="hero-ranking-level">${escapeTeks(item.icon || '🪵')} Lv. ${Number(item.level) || 1}</span>
+        </div>`).join('');
+}
+
+function renderHeroTopAddon() {
+    const wadah = document.getElementById('hero-ranking-addon');
+    if (!wadah) return;
+    const teratas = [...daftarAddon]
+        .sort((a, b) => (Number(b['jumlah unduh']) || 0) - (Number(a['jumlah unduh']) || 0))
+        .slice(0, 5);
+    if (!teratas.length) {
+        wadah.innerHTML = '<div class="hero-ranking-empty">Belum ada data peringkat addon.</div>';
+        return;
+    }
+    wadah.innerHTML = teratas.map((item, index) => `
+        <a class="hero-ranking-row hero-addon-row" href="/${encodeURIComponent(item.slug || '')}">
+            <span class="hero-ranking-number ${index < 3 ? `posisi-${index + 1}` : ''}">${index + 1}</span>
+            <span class="hero-addon-thumb">${item['link gambar'] ? `<img src="${escapeTeks(item['link gambar'])}" alt="" loading="lazy">` : '<i class="fa fa-cube"></i>'}</span>
+            <span class="hero-ranking-main"><strong>${escapeTeks(item['nama file'] || 'Addon tanpa nama')}</strong><small>${escapeTeks(item['type file'] || 'Addon')}</small></span>
+            <span class="hero-ranking-level"><i class="fa fa-download"></i> ${(Number(item['jumlah unduh']) || 0).toLocaleString('id-ID')}</span>
+        </a>`).join('');
+}
+
+function initHeroCarousel() {
+    const hero = document.getElementById('hero-carousel');
+    if (!hero || hero.dataset.initialized === 'true') return;
+    hero.dataset.initialized = 'true';
+    const slides = [...hero.querySelectorAll('[data-hero-slide]')];
+    const dots = [...hero.querySelectorAll('[data-hero-target]')];
+    if (slides.length < 2) return;
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    let touchStartX = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (next) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            const active = i === index;
+            slide.classList.toggle('aktif', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+            const active = i === index;
+            dot.classList.toggle('aktif', active);
+            if (active) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+        });
+    };
+    const stop = () => { if (timer) clearInterval(timer); timer = null; };
+    const start = () => {
+        stop();
+        if (paused || reducedMotion || document.hidden) return;
+        timer = setInterval(() => show(index + 1), 6000);
+    };
+    hero.querySelector('.hero-prev')?.addEventListener('click', () => { show(index - 1); start(); });
+    hero.querySelector('.hero-next')?.addEventListener('click', () => { show(index + 1); start(); });
+    dots.forEach(dot => dot.addEventListener('click', () => { show(Number(dot.dataset.heroTarget) || 0); start(); }));
+    hero.addEventListener('mouseenter', () => { paused = true; stop(); });
+    hero.addEventListener('mouseleave', () => { paused = false; start(); });
+    hero.addEventListener('focusin', () => { paused = true; stop(); });
+    hero.addEventListener('focusout', (event) => { if (!hero.contains(event.relatedTarget)) { paused = false; start(); } });
+    hero.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0]?.clientX || 0; paused = true; stop(); }, { passive: true });
+    hero.addEventListener('touchend', (event) => {
+        const endX = event.changedTouches[0]?.clientX || 0;
+        const delta = endX - touchStartX;
+        if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1));
+        paused = false; start();
+    }, { passive: true });
+    document.addEventListener('visibilitychange', start);
+    show(0);
+    start();
+}
+
 // ==============================================
 // MUAT DATA AWAL
 // ==============================================
@@ -250,6 +338,7 @@ async function tampilkanAddon() {
         document.getElementById('jumlah-total').textContent = daftarAddon.length;
         const totalUnduh = daftarAddon.reduce((jml, item) => jml + (item['jumlah unduh'] || 0), 0);
         document.getElementById('jumlah-unduh-total').textContent = totalUnduh;
+        renderHeroTopAddon();
         muatTotalPengguna(); // Total Pengguna dari /api/public-stats
         tampilkanTopAddon();
         renderPopuler();
@@ -880,6 +969,7 @@ function initPopuler() {
 // MULAI SEMUA FUNGSI
 // ==============================================
 document.addEventListener('DOMContentLoaded', () => {
+    initHeroCarousel();
     tampilkanAddon();
     initPopuler();
     aturTabTopAddon();

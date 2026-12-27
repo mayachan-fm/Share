@@ -90,11 +90,30 @@
 <main class="konten-utama">
 
 <!-- BAGIAN UTAMA SAMBUTAN -->
-<section class="bagian-sambutan">
-    <div class="latar-gambar"></div>
-    <div class="isi-sambutan">
-        <h1>Selamat Datang di <span>MC Addon Share</span></h1>
-        <p>Temukan, bagikan, dan unduh berbagai addon Minecraft Bedrock dengan mudah.</p>
+<section class="bagian-sambutan" id="hero-carousel" aria-label="Sambutan dan papan peringkat" aria-roledescription="carousel">
+    <div class="hero-slide hero-slide-sambutan aktif" data-hero-slide="0" aria-hidden="false">
+        <div class="latar-gambar"></div>
+        <div class="isi-sambutan">
+            <h1>Selamat Datang di <span>MC Addon Share</span></h1>
+            <p>Temukan, bagikan, dan unduh berbagai addon Minecraft Bedrock dengan mudah.</p>
+        </div>
+    </div>
+    <div class="hero-slide hero-slide-peringkat" data-hero-slide="1" aria-hidden="true">
+        <div class="hero-ranking-heading"><span class="hero-eyebrow">HALL OF FAME</span><h2>🏆 Top 5 Pemain</h2><p>Pemain dengan XP tertinggi di MC Addon Share</p></div>
+        <div class="hero-ranking-list" id="hero-ranking-pengguna"><div class="hero-ranking-loading">Memuat peringkat pemain...</div></div>
+    </div>
+    <div class="hero-slide hero-slide-peringkat" data-hero-slide="2" aria-hidden="true">
+        <div class="hero-ranking-heading"><span class="hero-eyebrow">MOST DOWNLOADED</span><h2>📦 Top 5 Addon</h2><p>Addon dengan jumlah unduhan terbanyak</p></div>
+        <div class="hero-ranking-list" id="hero-ranking-addon"><div class="hero-ranking-loading">Memuat peringkat addon...</div></div>
+    </div>
+    <div class="hero-carousel-controls">
+        <button type="button" class="hero-arrow hero-prev" aria-label="Slide sebelumnya"><i class="fa fa-chevron-left"></i></button>
+        <div class="hero-dots" aria-label="Pilih slide">
+            <button type="button" class="hero-dot aktif" data-hero-target="0" aria-label="Slide sambutan" aria-current="true"></button>
+            <button type="button" class="hero-dot" data-hero-target="1" aria-label="Peringkat pemain"></button>
+            <button type="button" class="hero-dot" data-hero-target="2" aria-label="Peringkat addon"></button>
+        </div>
+        <button type="button" class="hero-arrow hero-next" aria-label="Slide berikutnya"><i class="fa fa-chevron-right"></i></button>
     </div>
 </section>
 

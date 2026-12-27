@@ -4631,3 +4631,88 @@ body.modal-lapor-terbuka { overflow: hidden; }
 .profil-avatar-besar .avatar-ikon { width: 30px; right: -5px; top: -5px; }
 @keyframes cincin-denyut { 50% { box-shadow: 0 0 0 2px var(--gelapPekat, #121212), 0 0 0 4px var(--cincin), 0 0 17px 6px var(--cincin-glow); } }
 @media (prefers-reduced-motion: reduce) { .avatar-premium { animation: none; } }
+
+/* =====================================================
+   HERO CAROUSEL — Sambutan, Top 5 Pemain, Top 5 Addon
+   ===================================================== */
+.bagian-sambutan#hero-carousel {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    text-align: left;
+}
+#hero-carousel .hero-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(22px);
+    transition: opacity .55s ease, transform .55s ease, visibility .55s;
+    padding: 22px 58px 42px 32px;
+}
+#hero-carousel .hero-slide.aktif {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+    z-index: 1;
+}
+#hero-carousel .hero-slide-sambutan { padding: 0; }
+#hero-carousel .hero-slide-sambutan .latar-gambar { inset: 0; }
+#hero-carousel .hero-slide-sambutan .isi-sambutan { position: relative; z-index: 2; }
+#hero-carousel .hero-slide-peringkat {
+    display: grid;
+    grid-template-columns: minmax(180px, .82fr) minmax(300px, 1.18fr);
+    gap: 22px;
+    align-content: center;
+    background: linear-gradient(110deg, rgba(8,18,15,.96), rgba(15,39,30,.88) 58%, rgba(19,29,24,.92));
+}
+#hero-carousel .hero-ranking-heading h2 { color: #fff; font-size: clamp(23px, 3vw, 32px); line-height: 1.15; margin: 7px 0 8px; }
+#hero-carousel .hero-ranking-heading p { color: rgba(255,255,255,.72); font-size: 13px; }
+#hero-carousel .hero-eyebrow { color: #e8bd69; font-size: 10px; font-weight: 900; letter-spacing: 2px; }
+#hero-carousel .hero-ranking-list { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+#hero-carousel .hero-ranking-row {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 8px 11px; border: 1px solid rgba(255,255,255,.10);
+    border-radius: 10px; background: rgba(255,255,255,.075); color: #fff;
+    text-decoration: none; transition: background .2s ease, border-color .2s ease;
+}
+#hero-carousel a.hero-ranking-row:hover { background: rgba(255,255,255,.14); border-color: rgba(232,189,105,.48); }
+#hero-carousel .hero-ranking-number { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.12); font-weight: 900; font-size: 12px; }
+#hero-carousel .hero-ranking-number.posisi-1 { color: #30220b; background: linear-gradient(135deg,#ffe69a,#d69a35); }
+#hero-carousel .hero-ranking-number.posisi-2 { color: #20252b; background: linear-gradient(135deg,#f4f6f8,#9ba8b7); }
+#hero-carousel .hero-ranking-number.posisi-3 { color: #2c160b; background: linear-gradient(135deg,#eeb58b,#a85e35); }
+#hero-carousel .hero-ranking-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#hero-carousel .hero-ranking-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+#hero-carousel .hero-ranking-main small { color: rgba(255,255,255,.62); font-size: 10px; }
+#hero-carousel .hero-ranking-level { flex: 0 0 auto; color: #f1d28f; font-size: 11px; font-weight: 800; white-space: nowrap; }
+#hero-carousel .hero-addon-thumb { flex: 0 0 34px; width: 34px; height: 34px; overflow: hidden; border-radius: 7px; display: grid; place-items: center; background: rgba(255,255,255,.12); }
+#hero-carousel .hero-addon-thumb img { width: 100%; height: 100%; object-fit: cover; }
+#hero-carousel .hero-ranking-loading, #hero-carousel .hero-ranking-empty { color: rgba(255,255,255,.72); font-size: 12px; padding: 18px; text-align: center; border: 1px dashed rgba(255,255,255,.2); border-radius: 10px; }
+#hero-carousel .hero-carousel-controls { position: absolute; z-index: 5; left: 0; right: 0; bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+#hero-carousel .hero-arrow, #hero-carousel .hero-dot { pointer-events: auto; cursor: pointer; border: 0; }
+#hero-carousel .hero-arrow { width: 25px; height: 25px; border-radius: 50%; color: #fff; background: rgba(0,0,0,.32); font-size: 10px; }
+#hero-carousel .hero-dots { display: flex; align-items: center; gap: 7px; }
+#hero-carousel .hero-dot { width: 7px; height: 7px; padding: 0; border-radius: 99px; background: rgba(255,255,255,.42); transition: width .2s ease, background .2s ease; }
+#hero-carousel .hero-dot.aktif { width: 21px; background: #e9bd68; }
+@media (max-width: 620px) {
+    .bagian-sambutan#hero-carousel { height: 285px; }
+    #hero-carousel .hero-slide { padding: 18px 18px 43px; }
+    #hero-carousel .hero-slide-sambutan { padding: 0; }
+    #hero-carousel .hero-slide-peringkat { grid-template-columns: 1fr; gap: 10px; align-content: center; }
+    #hero-carousel .hero-ranking-heading h2 { font-size: 22px; margin: 4px 0; }
+    #hero-carousel .hero-ranking-heading p { font-size: 11px; }
+    #hero-carousel .hero-eyebrow { font-size: 9px; }
+    #hero-carousel .hero-ranking-list { gap: 5px; }
+    #hero-carousel .hero-ranking-row { padding: 6px 8px; gap: 8px; }
+    #hero-carousel .hero-ranking-number { width: 23px; height: 23px; flex-basis: 23px; }
+    #hero-carousel .hero-ranking-main strong { font-size: 11px; }
+    #hero-carousel .hero-ranking-level { font-size: 10px; }
+    #hero-carousel .hero-addon-thumb { width: 28px; height: 28px; flex-basis: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #hero-carousel .hero-slide, #hero-carousel .hero-dot { transition: none !important; }
+}
