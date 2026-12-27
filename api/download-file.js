@@ -3,6 +3,7 @@ const { readDownloadSession, consumeDownloadSession, cleanupExpiredDownloadSessi
 const { openGateToken, isV2GateToken, consumeGateToken } = require('../lib/download-gate-token');
 const { waitUntil } = require('@vercel/functions');
 const { awardXp } = require('../lib/xp-system');
+const { namaPublikAkun } = require('../lib/nama-publik');
 
 function getFirebaseAdmin() {
   if (admin.apps.length) return admin.app();
@@ -108,7 +109,9 @@ async function catatXpDownload(database, uid, slug) {
   try {
     const premiumSnap = await database.ref(`premium/${uid}`).once('value');
     const premium = premiumAktif(premiumSnap.val(), Date.now());
-    await awardXp({ database, uid, activity: 'download', addonId: slug, premium });
+    let nama = '';
+    try { nama = namaPublikAkun(await admin.auth().getUser(uid)); } catch (e) { /* nama hanya untuk papan peringkat */ }
+    await awardXp({ database, uid, activity: 'download', addonId: slug, premium, nama });
   } catch (error) {
     console.error('download XP award error:', error);
   }

@@ -140,6 +140,8 @@ module.exports = async (req, res) => {
       }
       const idRiwayat = db.ref(`riwayat_nama/${user.uid}`).push().key;
       pembaruan[`riwayat_nama/${user.uid}/${idRiwayat}`] = { dari: namaSekarang, ke: nama, waktu: sekarang };
+      // Papan peringkat memakai nama di xp_rank; perbarui hanya bila pengguna sudah punya data rank.
+      if ((await db.ref(`xp_rank/${user.uid}/level`).once('value')).exists()) pembaruan[`xp_rank/${user.uid}/nama`] = nama;
       await db.ref().update(pembaruan);
       return send(res, 200, { ok: true, nama });
     }
@@ -201,7 +203,7 @@ module.exports = async (req, res) => {
         const premiumData = premiumSnap.val();
         const premium = !!premiumData && typeof premiumData === 'object' && !premiumData.dicabutPada &&
           (String(premiumData.tipe || '').toLowerCase() === 'permanen' || premiumData.berakhir == null || premiumData.berakhir === '' || (Number.isFinite(Number(premiumData.berakhir)) && now < Number(premiumData.berakhir)));
-        xp = await awardXp({ database: db, uid: user.uid, activity: 'comment', premium });
+        xp = await awardXp({ database: db, uid: user.uid, activity: 'comment', premium, nama: username });
       } catch (error) { console.error('comment XP award error:', error); }
       res.setHeader('Cache-Control', 'no-store');
       return send(res, 200, { ok: true, commentId: commentRef.key, comment, xp });
