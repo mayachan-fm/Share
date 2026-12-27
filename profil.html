@@ -176,8 +176,8 @@ import {
   punyaGoogle,
   akunUsername
 } from "./auth.js";
-import { ambilDataPremium, statusPremium } from "./premium.js";
-import { avatarHtml, bukaPemilihAvatar } from "./avatar.js";
+import { ambilDataPremium, statusPremium, tierPremium } from "./premium.js";
+import { avatarHtml, bukaPemilihAvatar, pasangTier } from "./avatar.js";
 import { ambilNotifikasi, tandaiSemuaNotifikasiDibaca, jumlahNotifikasiBelumDibaca, hapusNotifikasi } from "./notifikasi.js";
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
@@ -612,6 +612,9 @@ async function tampilProfil(user, role) {
       riwayatXP.dataset.loaded = "1";
     } catch (error) { wadahRiwayat.textContent = "Riwayat XP tidak dapat dimuat."; }
   });
+
+  const tierSaya = tierPremium(premiumData);
+  if (tierSaya) pasangTier(document.querySelector(".profil-avatar-besar"), tierSaya);
 
   const tombolAvatar = document.getElementById("ubah-avatar");
   if (tombolAvatar) {

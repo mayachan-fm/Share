@@ -4,7 +4,7 @@
 // ==============================================
 import { db } from "./auth.js";
 import { ref, get } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
-import { statusPremium } from "./premium.js";
+import { statusPremium, tierPremium } from "./premium.js";
 
 // Daftar tema. premium:false = gratis, premium:true = khusus Premium.
 export const DAFTAR_TEMA = [
@@ -46,7 +46,7 @@ export async function ambilSetPremiumUid() {
     _sedangMemuat = (async () => {
       const set = new Set();
       try {
-        const snap = await get(ref(db, "premium"));
+        const snap = await get(ref(db, "premium_publik"));
         if (snap.exists()) {
           snap.forEach((child) => {
             if (statusPremium(child.val()).aktif) set.add(child.key);
@@ -58,6 +58,24 @@ export async function ambilSetPremiumUid() {
     })();
   }
   return _sedangMemuat;
+}
+
+// Peta UID -> tingkat Premium (hanya yang masih aktif), dibaca sekali dari node publik.
+let _petaTier = null;
+export async function ambilTierPublik() {
+  if (_petaTier) return _petaTier;
+  const peta = new Map();
+  try {
+    const snap = await get(ref(db, "premium_publik"));
+    if (snap.exists()) {
+      snap.forEach((child) => {
+        const tier = tierPremium(child.val());
+        if (tier) peta.set(child.key, tier);
+      });
+    }
+  } catch (e) { console.warn("Gagal memuat tingkat Premium:", e); }
+  _petaTier = peta;
+  return peta;
 }
 
 export function apakahUidPremiumSync(uid) {

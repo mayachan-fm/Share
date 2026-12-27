@@ -70,6 +70,26 @@ export function statusPremium(data, sekarang = Date.now()) {
   };
 }
 
+// Tingkat Premium untuk cincin dan ikon avatar, dari durasi yang dimiliki.
+export const TIER = {
+  mahkota: { id: "mahkota", nama: "Permanen" },
+  permata: { id: "permata", nama: "90 hari atau lebih" },
+  bintang: { id: "bintang", nama: "30 hari atau lebih" },
+  petir: { id: "petir", nama: "7 hari" }
+};
+
+export function tierPremium(data, sekarang = Date.now()) {
+  const st = statusPremium(data, sekarang);
+  if (!st.aktif) return null;
+  if (st.permanen) return TIER.mahkota;
+  const hariTipe = parseInt(String(data.tipe || "").split("_")[0], 10) || 0;
+  const hariTotal = st.mulai && st.berakhir ? Math.round((st.berakhir - st.mulai) / 86400000) : 0;
+  const hari = Math.max(hariTipe, hariTotal);
+  if (hari >= 90) return TIER.permata;
+  if (hari >= 30) return TIER.bintang;
+  return TIER.petir;
+}
+
 /**
  * Helper praktis untuk halaman yang hanya membutuhkan true/false.
  */

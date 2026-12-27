@@ -266,6 +266,7 @@ async function tukarToken(user, kodeMentah) {
       };
     });
     const data = tulis.snapshot.val();
+    if (data) await db.ref(`premium_publik/${user.uid}`).set({ tipe: data.tipe || null, mulai: data.mulai || null, berakhir: data.berakhir ?? null });
     const lamanya = token.hari ? `${token.hari} hari` : 'permanen';
     await db.ref('premium_history').push({
       uid: user.uid, email: user.email || user.uid, aksi: renewal ? 'renewal' : 'grant',
@@ -315,6 +316,18 @@ module.exports = async (req, res) => {
     const action = String(req.body?.action || '').trim();
     const db = admin.database();
 
+    if (action === 'list') {
+      // Sinkronkan cermin publik (cincin Premium) setiap Owner membuka daftar Premium.
+      try {
+        const semua = await db.ref('premium').once('value');
+        const cermin = {};
+        semua.forEach((c) => {
+          const d = c.val() || {};
+          cermin[`premium_publik/${c.key}`] = d.dicabutPada ? null : { tipe: d.tipe || null, mulai: d.mulai || null, berakhir: d.berakhir ?? null };
+        });
+        if (Object.keys(cermin).length) await db.ref().update(cermin);
+      } catch (e) { console.warn('Sinkron premium_publik gagal:', e.message); }
+    }
     if (action === 'list') return send(res, 200, {ok:true, premium: await buildPremiumList(), history: await buildPremiumHistory(100)});
 
     if (action === 'token_list') return send(res, 200, { ok: true, token: await daftarToken() });
@@ -383,6 +396,7 @@ module.exports = async (req, res) => {
       };
       const updates = {};
       updates[`premium/${target.uid}`] = payload;
+      updates[`premium_publik/${target.uid}`] = { tipe: payload.tipe, mulai: payload.mulai, berakhir: payload.berakhir ?? null };
       updates[`premium_history/${historyRef.key}`] = historyPayload;
       await db.ref().update(updates);
       const waktuBerakhir = berakhir ? new Date(berakhir).toLocaleString('id-ID', { dateStyle:'medium', timeStyle:'short' }) : 'tidak berakhir';
@@ -432,6 +446,7 @@ module.exports = async (req, res) => {
       };
       const updates = {};
       updates[`premium/${uid}/dicabutPada`] = dicabutPada;
+      updates[`premium_publik/${uid}`] = null;
       updates[`premium_history/${historyRef.key}`] = historyPayload;
       await db.ref().update(updates);
       await buatNotifikasi(uid, {

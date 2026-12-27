@@ -12,7 +12,8 @@ const firebaseConfig = {
 };
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { auth, onAuthStateChanged, ambilRole, namaPublik } from "./auth.js";
-import { avatarHtml } from "./avatar.js";
+import { avatarHtml, pasangTier } from "./avatar.js";
+import { ambilTierPublik } from "./premium-ui.js";
 import { cekAksesDownload } from "./download-access.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
 import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
@@ -586,6 +587,17 @@ function renderKomentar(daftar, semua) {
     }
     pasangTombolKomentar(anak, map);
     muatBadgeRankKomentar(daftar, semua);
+    muatCincinKomentar(daftar);
+}
+async function muatCincinKomentar(daftar) {
+    try {
+        const peta = await ambilTierPublik();
+        if (!peta.size) return;
+        daftar.querySelectorAll('.avatar[data-uid]').forEach((el) => {
+            const tier = peta.get(el.dataset.uid);
+            if (tier) pasangTier(el, tier);
+        });
+    } catch (e) { console.warn('Cincin Premium:', e); }
 }
 async function muatBadgeRankKomentar(daftar, semua) {
     const uids = [...new Set(semua.map(item => item.uid).filter(Boolean))];

@@ -52,7 +52,28 @@ export function avatarHtml({ nama, uid, milik = false, ukuran = 'md' }) {
   const isi = pilihan && pilihan.t === 'foto'
     ? `<img src="${pilihan.v}" alt="" decoding="async">`
     : svgPreset(pilihan ? pilihan.v : idOtomatis(nama));
-  return `<span class="avatar avatar-${ukuran}">${isi}</span>`;
+  const penanda = /^[A-Za-z0-9]{6,64}$/.test(String(uid || '')) ? ` data-uid="${uid}"` : '';
+  return `<span class="avatar avatar-${ukuran}"${penanda}>${isi}</span>`;
+}
+
+// Ikon tingkat Premium (SVG sendiri, tidak bergantung pada Font Awesome).
+export const IKON_TIER = {
+  mahkota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v2H3zM4 16 2 7l5 4 5-7 5 7 5-4-2 9z"/></svg>',
+  permata: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>',
+  bintang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+  petir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>'
+};
+
+// Memasang cincin bersinar dan ikon Premium pada elemen avatar.
+export function pasangTier(el, tier) {
+  if (!el || !tier || !IKON_TIER[tier.id]) return;
+  el.classList.add('avatar-premium', 'tier-' + tier.id);
+  if (el.querySelector(':scope > .avatar-ikon')) return;
+  const ikon = document.createElement('span');
+  ikon.className = 'avatar-ikon';
+  ikon.title = 'Premium · ' + tier.nama;
+  ikon.innerHTML = IKON_TIER[tier.id];
+  el.appendChild(ikon);
 }
 
 export function simpanPreset(uid, id) {
