@@ -223,6 +223,16 @@ function tampilkanAddonDisukaiDariUrl() {
 // ==============================================
 // HERO CAROUSEL — papan peringkat pemain & addon
 // ==============================================
+function buatKolomPeringkat(items, renderItem, className) {
+    const utama = items.slice(0, 3);
+    const samping = items.slice(3, 5);
+    return `
+        <div class="hero-ranking-columns ${className || ''}">
+            <div class="hero-ranking-primary">${utama.map(renderItem).join('')}</div>
+            <div class="hero-ranking-secondary">${samping.map(renderItem).join('')}</div>
+        </div>`;
+}
+
 function renderHeroTopPemain(pemain) {
     const wadah = document.getElementById('hero-ranking-pengguna');
     if (!wadah) return;
@@ -230,12 +240,12 @@ function renderHeroTopPemain(pemain) {
         wadah.innerHTML = '<div class="hero-ranking-empty">Belum ada data peringkat pemain.</div>';
         return;
     }
-    wadah.innerHTML = pemain.map((item, index) => `
+    wadah.innerHTML = buatKolomPeringkat(pemain.slice(0, 5), (item, index) => `
         <div class="hero-ranking-row">
             <span class="hero-ranking-number ${index < 3 ? `posisi-${index + 1}` : ''}">${index + 1}</span>
             <span class="hero-ranking-main"><strong>${escapeTeks(item.nama || 'Pemain')}</strong><small>${escapeTeks(item.rank || 'Wood')}</small></span>
             <span class="hero-ranking-level">${escapeTeks(item.icon || '🪵')} Lv. ${Number(item.level) || 1}</span>
-        </div>`).join('');
+        </div>`, 'hero-ranking-columns-pemain');
 }
 
 function renderHeroTopAddon() {
@@ -248,13 +258,13 @@ function renderHeroTopAddon() {
         wadah.innerHTML = '<div class="hero-ranking-empty">Belum ada data peringkat addon.</div>';
         return;
     }
-    wadah.innerHTML = teratas.map((item, index) => `
+    wadah.innerHTML = buatKolomPeringkat(teratas, (item, index) => `
         <a class="hero-ranking-row hero-addon-row" href="/${encodeURIComponent(item.slug || '')}">
             <span class="hero-ranking-number ${index < 3 ? `posisi-${index + 1}` : ''}">${index + 1}</span>
             <span class="hero-addon-thumb">${item['link gambar'] ? `<img src="${escapeTeks(item['link gambar'])}" alt="" loading="lazy">` : '<i class="fa fa-cube"></i>'}</span>
             <span class="hero-ranking-main"><strong>${escapeTeks(item['nama file'] || 'Addon tanpa nama')}</strong><small>${escapeTeks(item['type file'] || 'Addon')}</small></span>
             <span class="hero-ranking-level"><i class="fa fa-download"></i> ${(Number(item['jumlah unduh']) || 0).toLocaleString('id-ID')}</span>
-        </a>`).join('');
+        </a>`, 'hero-ranking-columns-addon');
 }
 
 function initHeroCarousel() {
