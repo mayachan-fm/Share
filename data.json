@@ -4683,5 +4683,17 @@
     "ukuran": "",
     "tanggal unggah": "25 Desember 2026",
     "description": "Anda membutuhkan Minecraft Bedrock versi 1.26.70, bukan versi Beta.\nAktifkan API Beta\nJadilah Raja Bayangan dan pimpin pasukan bayangan! Hidupkan kembali musuh yang telah dikalahkan dan ubah mereka menjadi Prajurit Bayangan setia yang akan bertarung di sisimu.\n\n\nPasukan Bayangan Tak Terbatas\nTidak ada batasan tetap untuk jumlah Prajurit Bayangan yang dapat Anda panggil. Satu-satunya batasan sebenarnya adalah kinerja perangkat Anda!\n\nKesulitan Kebangkitan\nTidak semua musuh dapat dihidupkan kembali dengan mudah. ​​Semakin tinggi poin kesehatan suatu entitas, semakin rendah peluangnya untuk berhasil dihidupkan kembali. Musuh yang kuat, terutama bos, jauh lebih sulit untuk diubah menjadi Prajurit Bayangan.\n\nKelangkaan Bayangan\nSetiap kali kamu menghidupkan kembali musuh yang dikalahkan, Prajurit Bayangannya akan diberi tingkat kelangkaan secara acak: Biasa, Langka, Epik, atau Legendaris . Setiap kebangkitan adalah kesempatan untuk mendapatkan bayangan yang lebih kuat dan berharga!\n\nEntitas"
+  },
+  "travel_fishing": {
+    "slug": "travel_fishing",
+    "nama file": "Travel fishing",
+    "type file": "addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-27-f352bf4d-6cc6-49d0-93fb-0148e2c122a9.webp",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Travel.Fishing.Add-On@kingfad.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "4.30 MB",
+    "tanggal unggah": "27 Desember 2026",
+    "description": "Cara baru untuk menarik hasil tangkapan Anda - Joran pancing yang dapat ditingkatkan (4 level) - 17 jenis ikan baru - Sistem perdagangan khusus yang baru"
   }
 }
