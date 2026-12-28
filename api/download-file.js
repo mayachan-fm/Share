@@ -4,6 +4,7 @@ const { openGateToken, isV2GateToken, consumeGateToken } = require('../lib/downl
 const { waitUntil } = require('@vercel/functions');
 const { awardXp } = require('../lib/xp-system');
 const { namaPublikAkun } = require('../lib/nama-publik');
+const { pakaiTiket, tambahTiketGate } = require('../lib/tiket');
 
 function getFirebaseAdmin() {
   if (admin.apps.length) return admin.app();
@@ -172,6 +173,19 @@ module.exports = async (req, res) => {
       }
 
       await consumeGateToken(database, gateToken, payload.expiresAt);
+
+      // Tiket: GATE 'isi' menambah tiket dulu, lalu setiap unduhan akun login memakai 1 tiket.
+      let sisaTiket = null;
+      if (payload.mode === 'isi' || payload.mode === 'tiket') {
+        if (!currentUid) return res.status(401).json({ ok: false, error: 'Login diperlukan untuk memakai tiket.' });
+        if (payload.mode === 'isi') await tambahTiketGate(database, currentUid);
+        const pakai = await pakaiTiket(database, currentUid);
+        if (!pakai.ok) {
+          return res.status(402).json({ ok: false, habis: true, tiket: 0, error: 'Tiket habis. Dapatkan tiket lewat GATE atau jadi Premium.' });
+        }
+        sisaTiket = pakai.sisa;
+      }
+
       await catatDownload(database, payload.slug);
       await catatXpDownload(database, currentUid, payload.slug);
       waitUntil(cleanupExpiredDownloadSessions(database).catch((error) => {
@@ -179,7 +193,7 @@ module.exports = async (req, res) => {
       }));
 
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(200).json({ ok: true, url: payload.downloadUrl });
+      return res.status(200).json({ ok: true, url: payload.downloadUrl, ...(sisaTiket !== null ? { tiket: sisaTiket } : {}) });
     }
 
     // Dukungan sementara untuk token sesi lama yang masih aktif saat deployment.

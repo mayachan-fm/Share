@@ -284,15 +284,15 @@ async function tampilkanDetail() {
                 return {};
             }
         }
-        async function mulaiSesiDownload() {
+        async function mulaiSesiDownload(opsi = {}) {
             const headers = { 'Content-Type': 'application/json', ...(await tokenHeaderOptional()) };
             const response = await fetch('/api/download-gate', {
                 method: 'POST',
                 headers,
-                body: JSON.stringify({ slug: idAddonSekarang })
+                body: JSON.stringify({ slug: idAddonSekarang, ...(opsi.isiTiket ? { isiTiket: true } : {}) })
             });
             const data = await response.json().catch(() => ({}));
-            if (!response.ok || !data.ok || (!data.gateToken && data.bypass !== true)) {
+            if (!response.ok || !data.ok || (!data.gateToken && data.bypass !== true && data.habis !== true)) {
                 throw new Error(data.error || 'Gagal menyiapkan Download Gate.');
             }
             return data;
@@ -342,6 +342,7 @@ async function tampilkanDetail() {
                 throw new Error(data.error || 'Download tidak dapat dibuka.');
             }
             // Server sudah memvalidasi gate dan mengonsumsi token.
+            perbaruiChipTiket(data.tiket);
             window.location.assign(data.url);
         }
         function escapeHtml(value) {
@@ -351,6 +352,67 @@ async function tampilkanDetail() {
                 .replace( />/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+        // === TIKET UNDUHAN ===
+        const chipTiket = document.createElement('div');
+        chipTiket.id = 'chip-tiket';
+        chipTiket.className = 'chip-tiket';
+        chipTiket.hidden = true;
+        if (tombolGate) tombolGate.insertAdjacentElement('afterend', chipTiket);
+        function tampilkanChipTiket(n) {
+            chipTiket.hidden = false;
+            chipTiket.textContent = '🎟 Tiket unduhan: ' + n;
+            chipTiket.classList.toggle('habis', n <= 0);
+        }
+        function perbaruiChipTiket(n) {
+            if (typeof n === 'number') tampilkanChipTiket(n);
+        }
+        // Jumlah tiket hanya ditampilkan untuk akun login biasa (Premium, Admin, dan Owner tidak memakai tiket).
+        async function muatChipTiket() {
+            const u = usuarioActual;
+            if (!u) { chipTiket.hidden = true; return; }
+            try {
+                const [peta, role] = await Promise.all([ambilTierPublik(), ambilRole(u)]);
+                if (peta.has(u.uid) || role === 'admin' || role === 'owner') { chipTiket.hidden = true; return; }
+                const snap = await get(ref(db, `tiket/${u.uid}`));
+                tampilkanChipTiket(snap.exists() ? (Number(snap.val().jumlah) || 0) : 3);
+            } catch (_) {
+                chipTiket.hidden = true;
+            }
+        }
+        // Kartu mengambang saat tiket habis: pilih GATE atau Premium.
+        function tampilkanKartuTiketHabis() {
+            return new Promise((selesai) => {
+                const lama = document.getElementById('kartu-tiket-habis');
+                if (lama) lama.remove();
+                const kartu = document.createElement('div');
+                kartu.id = 'kartu-tiket-habis';
+                kartu.className = 'artikel-download-overlay';
+                kartu.innerHTML = `
+                    <div class="artikel-download-backdrop"></div>
+                    <section class="artikel-download-modal kartu-tiket" role="dialog" aria-modal="true" aria-labelledby="judul-tiket-habis">
+                        <div class="artikel-download-modal-header">
+                            <span class="artikel-download-label">🎟 Tiket unduhan</span>
+                            <button type="button" class="artikel-download-close" aria-label="Tutup"><i class="fa fa-times"></i></button>
+                        </div>
+                        <h3 id="judul-tiket-habis">Tiketmu habis</h3>
+                        <p class="kartu-tiket-teks">Selesaikan satu GATE untuk mendapat <strong>2 tiket</strong>, atau jadi <strong>Premium</strong> untuk unduh tanpa batas dan tanpa menunggu.</p>
+                        <div class="kartu-tiket-aksi">
+                            <button type="button" class="tombol-unduh" id="tiket-pakai-gate"><i class="fa fa-ticket"></i> Dapatkan tiket dengan GATE</button>
+                            <a class="tombol-tiket-premium" href="profil.html"><i class="fa fa-star"></i> Dapatkan Premium</a>
+                        </div>
+                    </section>`;
+                document.body.appendChild(kartu);
+                document.body.classList.add('download-gate-terbuka');
+                const tutup = (hasil) => {
+                    kartu.remove();
+                    document.body.classList.remove('download-gate-terbuka');
+                    selesai(hasil);
+                };
+                kartu.querySelector('.artikel-download-backdrop').addEventListener('click', () => tutup('batal'));
+                kartu.querySelector('.artikel-download-close').addEventListener('click', () => tutup('batal'));
+                kartu.querySelector('#tiket-pakai-gate').addEventListener('click', () => tutup('gate'));
+            });
         }
         async function siapkanDownloadGate() {
             if (!tombolGate) return;
@@ -365,6 +427,20 @@ async function tampilkanDetail() {
                     const sesi = await mulaiSesiDownload();
                     if (sesi.bypass === true) {
                         await bukaDownloadIstimewa(idAddonSekarang);
+                    } else if (sesi.habis === true) {
+                        // Tiket habis: tawarkan GATE (+2 tiket) atau Premium.
+                        perbaruiChipTiket(0);
+                        const pilihan = await tampilkanKartuTiketHabis();
+                        if (pilihan === 'gate') {
+                            const sesiGate = await mulaiSesiDownload({ isiTiket: true });
+                            await mulaiDownloadGate(sesiGate);
+                            return;
+                        }
+                        tombolGate.disabled = false;
+                    } else if (sesi.mode === 'tiket') {
+                        // Masih punya tiket: langsung unduh tanpa menunggu.
+                        await bukaEndpointDownload(sesi.gateToken);
+                        resetTombolDownload();
                     } else {
                         await mulaiDownloadGate(sesi);
                     }
@@ -447,6 +523,7 @@ async function tampilkanDetail() {
                             </button>
                         </div>
                         ${kontenTengah}
+                        ${sesi.mode === 'isi' ? '<p class="gate-info-tiket">🎟 Setelah selesai kamu mendapat 2 tiket, dan 1 langsung dipakai untuk unduhan ini.</p>' : ''}
                         <div class="artikel-download-timer">
                             <div class="artikel-download-waktu">
                                 <i class="fa fa-clock"></i>
@@ -527,6 +604,8 @@ async function tampilkanDetail() {
             }
         }
         siapkanDownloadGate();
+        muatChipTiket();
+        onAuthStateChanged(auth, () => { muatChipTiket(); });
         // === FUNGSI KOMENTAR ===
         siapkanKomentar();
     } catch (error) {

@@ -1,5 +1,6 @@
 const admin = require('firebase-admin');
 const { createGateToken } = require('../lib/download-gate-token');
+const { siapkanTiket, TIKET_MAKS } = require('../lib/tiket');
 
 const OWNER = 'mayachan-fm';
 const REPO = 'Share';
@@ -115,7 +116,23 @@ module.exports = async (req, res) => {
       });
     }
 
-    const waitSeconds = Math.floor(Math.random() * (WAIT_MAX - WAIT_MIN + 1)) + WAIT_MIN;
+    // Pengguna login biasa memakai tiket. Tamu (tanpa akun) tetap menunggu GATE di setiap unduhan.
+    let mode = '';
+    let sisaTiket = null;
+    if (user.uid) {
+      sisaTiket = await siapkanTiket(admin.database(), user.uid);
+      const pilihGate = body.isiTiket === true && sisaTiket < TIKET_MAKS;
+      if (pilihGate) {
+        mode = 'isi';
+      } else if (sisaTiket > 0) {
+        mode = 'tiket';
+      } else {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).json({ ok: true, gateToken: null, waitSeconds: 0, bypass: false, habis: true, mode: 'habis', tiket: 0 });
+      }
+    }
+
+    const waitSeconds = mode === 'tiket' ? 0 : Math.floor(Math.random() * (WAIT_MAX - WAIT_MIN + 1)) + WAIT_MIN;
     const readyAt = now + waitSeconds * 1000;
     // User/Guest memakai token terenkripsi yang ditandatangani melalui AES-GCM.
     // Tidak ada lagi sesi yang harus dibuat lalu dicari ulang di Firebase;
@@ -126,11 +143,12 @@ module.exports = async (req, res) => {
       downloadUrl: String(link),
       readyAt,
       expiresAt: now + SESSION_TTL,
-      issuedAt: now
+      issuedAt: now,
+      mode
     });
 
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({ ok: true, gateToken, waitSeconds, bypass: false });
+    return res.status(200).json({ ok: true, gateToken, waitSeconds, bypass: false, mode: mode || 'gate', tiket: sisaTiket });
   } catch (error) {
     console.error('download-gate start error:', error);
     const status = error.code && String(error.code).startsWith('auth/') ? 401 : 500;
