@@ -16,6 +16,7 @@ import { avatarHtml, pasangTier } from "./avatar.js";
 import { ambilTierPublik } from "./premium-ui.js";
 import "./tiket-melayang.js";
 import { cekAksesDownload } from "./download-access.js";
+import { apakahPremiumAktif } from "./premium.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
 import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 // ==============================================
@@ -40,6 +41,8 @@ onAuthStateChanged(auth, (user) => {
     usuarioActual = user;
     authResuelta = true;
     actualizarAksesKomentar();
+    // Beri tahu halaman detail bahwa status akun berubah (untuk gaya tombol unduh).
+    document.dispatchEvent(new CustomEvent('akun-berubah'));
 });
 function actualizarAksesKomentar() {
     const form = document.querySelector(".form-komentar");
@@ -269,10 +272,61 @@ async function tampilkanDetail() {
         function resetTombolDownload() {
             if (!tombolGate) return;
             tombolGate.hidden = false;
-            tombolGate.disabled = false;
-            tombolGate.dataset.ready = '';
-            tombolGate.innerHTML = '<i class="fa fa-download"></i> Unduh File';
+            terapkanGayaTombolUnduh();
         }
+        // === GAYA TOMBOL UNDUH SESUAI STATUS AKUN ===
+        // "Terkunci tapi bisa dibuka dengan tiket":
+        // - tamu / tiket habis : ikon gembok + border putus-putus + stempel tiket.
+        // - akun biasa         : ikon unduh + stempel sisa tiket (ikut database langsung).
+        // - Premium/Admin/Owner: ikon unduh + badge infinity kuning tanpa latar.
+        let hentikanPantauTiket = null;
+        const SVG_INFINITY_UNDUH =
+            '<svg viewBox="0 0 34 16" width="26" height="12" aria-hidden="true" focusable="false">' +
+            '<defs><linearGradient id="grad-unduh-infinity" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f2b234"/>' +
+            "</linearGradient></defs>" +
+            '<path d="M17 8 C 13 2, 3 2, 3 8 C 3 14, 13 14, 17 8 C 21 2, 31 2, 31 8 C 31 14, 21 14, 17 8 Z" ' +
+            'fill="none" stroke="url(#grad-unduh-infinity)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+            "</svg>";
+        function pasangWajahTombolUnduh(kelas, ikon, stempelHtml, stempelKelas = '') {
+            if (!tombolGate) return;
+            tombolGate.classList.remove('unduh-tiket', 'unduh-terkunci', 'unduh-bebas');
+            if (kelas) tombolGate.classList.add(kelas);
+            if (!tombolGate.disabled) {
+                tombolGate.innerHTML = `<i class="fa ${ikon}"></i> Unduh File` +
+                    (stempelHtml ? `<span class="stempel-unduh${stempelKelas ? ' ' + stempelKelas : ''}">${stempelHtml}</span>` : '');
+            }
+        }
+        async function terapkanGayaTombolUnduh() {
+            if (!tombolGate) return;
+            if (hentikanPantauTiket) { hentikanPantauTiket(); hentikanPantauTiket = null; }
+            if (!usuarioActual) { pasangWajahTombolUnduh('unduh-terkunci', 'fa-lock', '<i class="fa fa-ticket"></i> GATE'); return; }
+            try {
+                const uidAwal = usuarioActual.uid;
+                const [role, premium] = await Promise.all([ambilRole(usuarioActual), apakahPremiumAktif(usuarioActual)]);
+                if (!usuarioActual || usuarioActual.uid !== uidAwal) return; // akun berganti selagi menunggu
+                if (premium || role === 'admin' || role === 'owner') {
+                    pasangWajahTombolUnduh('unduh-bebas', 'fa-download', SVG_INFINITY_UNDUH, 'stempel-infinity');
+                    return;
+                }
+                pasangWajahTombolUnduh('unduh-tiket', 'fa-download', '');
+                const uidSaatIni = usuarioActual.uid;
+                hentikanPantauTiket = onValue(ref(db, 'tiket/' + uidSaatIni), (snap) => {
+                    if (!usuarioActual || usuarioActual.uid !== uidSaatIni) return;
+                    const v = snap.val();
+                    const n = v && typeof v.jumlah === 'number' ? v.jumlah : 3;
+                    if (n > 0) {
+                        pasangWajahTombolUnduh('unduh-tiket', 'fa-download', `<i class="fa fa-ticket"></i>×${n}`);
+                    } else {
+                        pasangWajahTombolUnduh('unduh-terkunci', 'fa-lock', '<i class="fa fa-ticket"></i>+2');
+                    }
+                }, () => {});
+            } catch (error) {
+                console.warn('Gaya tombol unduh gagal diterapkan:', error);
+                pasangWajahTombolUnduh('unduh-tiket', 'fa-download', '');
+            }
+        }
+        document.addEventListener('akun-berubah', terapkanGayaTombolUnduh);
         window.addEventListener('pageshow', () => {
             resetTombolDownload();
         });
@@ -577,6 +631,7 @@ async function tampilkanDetail() {
             }
         }
         siapkanDownloadGate();
+        terapkanGayaTombolUnduh();
         // === FUNGSI KOMENTAR ===
         siapkanKomentar();
     } catch (error) {
