@@ -4690,3 +4690,8 @@ body.modal-lapor-terbuka { overflow: hidden; }
 @keyframes tiket-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .download-gate-terbuka .tiket-melayang { display: none; }
 @media (prefers-reduced-motion: reduce) { .tiket-melayang.berubah { animation: none; } }
+/* Mode infinity: Premium/Admin/Owner — simbol kuning tanpa latar. */
+.tiket-melayang.tak-terbatas { border-color: rgba(255,209,74,.5); }
+.tiket-melayang.tak-terbatas .tiket-angka { display: inline-flex; align-items: center; background: none; padding: 0; border: 0; }
+.tiket-melayang.tak-terbatas .tiket-angka svg { display: block; filter: drop-shadow(0 1px 3px rgba(255,193,7,.35)); }
+.tiket-melayang.tak-terbatas.habis { border-color: rgba(255,209,74,.5); color: #fff; }

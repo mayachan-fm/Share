@@ -1,6 +1,8 @@
 // tiket-melayang.js — penghitung tiket unduhan yang mengambang di pojok kanan bawah.
-// Tampil di beranda dan halaman detail untuk akun login biasa (Premium, Admin, dan Owner tidak memakai tiket).
-// Angkanya mengikuti database secara langsung, jadi berubah sendiri setelah unduhan atau GATE.
+// Tampil di beranda dan halaman detail untuk semua akun login:
+// - akun biasa  : angka tiket (mengikuti database langsung).
+// - Premium/Admin/Owner : simbol infinity kuning, karena mereka tak memakai tiket.
+// Tamu (belum login) tidak melihat kotak ini.
 import { auth, db, onAuthStateChanged, ambilRole } from "./auth.js";
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 import { ambilTierPublik } from "./premium-ui.js";
@@ -46,6 +48,27 @@ function tampil(n) {
   }
 }
 
+// Simbol infinity untuk akun tanpa batas tiket (Premium/Admin/Owner).
+// Digambar sebagai SVG agar warnanya bisa diatur (kuning) — emoji ♾️ tidak bisa diwarnai.
+const SVG_INFINITY =
+  '<svg viewBox="0 0 34 16" width="30" height="14" aria-hidden="true" focusable="false">' +
+  '<defs><linearGradient id="grad-tiket-infinity" x1="0" y1="0" x2="1" y2="0">' +
+  '<stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f2b234"/>' +
+  "</linearGradient></defs>" +
+  '<path d="M17 8 C 13 2, 3 2, 3 8 C 3 14, 13 14, 17 8 C 21 2, 31 2, 31 8 C 31 14, 21 14, 17 8 Z" ' +
+  'fill="none" stroke="url(#grad-tiket-infinity)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+  "</svg>";
+
+async function tampilTakTerbatas(user) {
+  buatKotak();
+  kotak.classList.add("tak-terbatas");
+  kotak.classList.remove("habis", "berubah");
+  angkaEl.innerHTML = SVG_INFINITY;
+  const teks = "Tiket unduhan: tak terbatas (Premium/Admin/Owner tidak memakai tiket)";
+  kotak.title = teks;
+  kotak.setAttribute("aria-label", teks);
+}
+
 async function layani(user) {
   if (!user) { hapusKotak(); uidAktif = null; return; }
   if (uidAktif === user.uid) return;
@@ -54,7 +77,10 @@ async function layani(user) {
   try {
     const [peta, role] = await Promise.all([ambilTierPublik(), ambilRole(user)]);
     if (uidAktif !== user.uid) return; // pengguna berganti selagi menunggu
-    if (peta.has(user.uid) || role === "admin" || role === "owner") return;
+    if (peta.has(user.uid) || role === "admin" || role === "owner") {
+      await tampilTakTerbatas(user);
+      return;
+    }
     berhenti = onValue(ref(db, "tiket/" + user.uid), (snap) => {
       const v = snap.val();
       tampil(v && typeof v.jumlah === "number" ? v.jumlah : TIKET_AWAL);
