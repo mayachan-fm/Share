@@ -4675,12 +4675,18 @@ body.modal-lapor-terbuka { overflow: hidden; }
 
 
 /* === Tiket unduhan === */
-.chip-tiket { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0 12px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #ffd24a; background: rgba(255,210,74,.12); border: 1px solid rgba(255,210,74,.35); vertical-align: middle; }
-.chip-tiket.habis { color: #ff8787; background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.4); }
-.chip-tiket[hidden] { display: none; }
 .kartu-tiket { padding-bottom: 18px; }
 .kartu-tiket h3 { margin: 6px 18px 8px; font-size: 20px; color: #fff; }
 .kartu-tiket-teks { margin: 0 18px 16px; line-height: 1.6; color: #ccc; font-size: 14px; }
 .kartu-tiket-aksi { display: grid; gap: 10px; margin: 0 18px; }
 .tombol-tiket-premium { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; font-weight: 700; text-decoration: none; color: #1a1a1a; background: linear-gradient(135deg, #ffd24a, #f5a623); }
 .gate-info-tiket { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,210,74,.1); color: #ffd24a; font-size: 13px; line-height: 1.5; }
+
+/* === Penghitung tiket mengambang (pojok kanan bawah, di atas navigasi bawah) === */
+.tiket-melayang { position: fixed; right: 14px; bottom: calc(var(--tinggi-nav-bawah, 68px) + 14px + env(safe-area-inset-bottom, 0px)); z-index: 900; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: rgba(34,34,38,.97); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 6px 18px rgba(0,0,0,.45); color: #fff; font-weight: 700; font-size: 16px; line-height: 1; user-select: none; }
+.tiket-ikon { font-size: 22px; line-height: 1; }
+.tiket-melayang.habis { border-color: rgba(255,107,107,.6); color: #ff8787; }
+.tiket-melayang.berubah { animation: tiket-pop .45s ease; }
+@keyframes tiket-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.download-gate-terbuka .tiket-melayang { display: none; }
+@media (prefers-reduced-motion: reduce) { .tiket-melayang.berubah { animation: none; } }

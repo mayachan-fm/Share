@@ -14,6 +14,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.
 import { auth, onAuthStateChanged, ambilRole, namaPublik } from "./auth.js";
 import { avatarHtml, pasangTier } from "./avatar.js";
 import { ambilTierPublik } from "./premium-ui.js";
+import "./tiket-melayang.js";
 import { cekAksesDownload } from "./download-access.js";
 import { ambilArtikelAcak, ambilIklanAcak } from "./articles.js";
 import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
@@ -342,7 +343,6 @@ async function tampilkanDetail() {
                 throw new Error(data.error || 'Download tidak dapat dibuka.');
             }
             // Server sudah memvalidasi gate dan mengonsumsi token.
-            perbaruiChipTiket(data.tiket);
             window.location.assign(data.url);
         }
         function escapeHtml(value) {
@@ -353,33 +353,7 @@ async function tampilkanDetail() {
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
-        // === TIKET UNDUHAN ===
-        const chipTiket = document.createElement('div');
-        chipTiket.id = 'chip-tiket';
-        chipTiket.className = 'chip-tiket';
-        chipTiket.hidden = true;
-        if (tombolGate) tombolGate.insertAdjacentElement('afterend', chipTiket);
-        function tampilkanChipTiket(n) {
-            chipTiket.hidden = false;
-            chipTiket.textContent = '🎟 Tiket unduhan: ' + n;
-            chipTiket.classList.toggle('habis', n <= 0);
-        }
-        function perbaruiChipTiket(n) {
-            if (typeof n === 'number') tampilkanChipTiket(n);
-        }
-        // Jumlah tiket hanya ditampilkan untuk akun login biasa (Premium, Admin, dan Owner tidak memakai tiket).
-        async function muatChipTiket() {
-            const u = usuarioActual;
-            if (!u) { chipTiket.hidden = true; return; }
-            try {
-                const [peta, role] = await Promise.all([ambilTierPublik(), ambilRole(u)]);
-                if (peta.has(u.uid) || role === 'admin' || role === 'owner') { chipTiket.hidden = true; return; }
-                const snap = await get(ref(db, `tiket/${u.uid}`));
-                tampilkanChipTiket(snap.exists() ? (Number(snap.val().jumlah) || 0) : 3);
-            } catch (_) {
-                chipTiket.hidden = true;
-            }
-        }
+        // === TIKET UNDUHAN === (penghitungnya ada di tiket-melayang.js)
         // Kartu mengambang saat tiket habis: pilih GATE atau Premium.
         function tampilkanKartuTiketHabis() {
             return new Promise((selesai) => {
@@ -429,7 +403,6 @@ async function tampilkanDetail() {
                         await bukaDownloadIstimewa(idAddonSekarang);
                     } else if (sesi.habis === true) {
                         // Tiket habis: tawarkan GATE (+2 tiket) atau Premium.
-                        perbaruiChipTiket(0);
                         const pilihan = await tampilkanKartuTiketHabis();
                         if (pilihan === 'gate') {
                             const sesiGate = await mulaiSesiDownload({ isiTiket: true });
@@ -604,8 +577,6 @@ async function tampilkanDetail() {
             }
         }
         siapkanDownloadGate();
-        muatChipTiket();
-        onAuthStateChanged(auth, () => { muatChipTiket(); });
         // === FUNGSI KOMENTAR ===
         siapkanKomentar();
     } catch (error) {

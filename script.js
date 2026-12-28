@@ -13,6 +13,7 @@ const firebaseConfig = {
 import { getApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import { auth, onAuthStateChanged } from "./auth.js";
 import { perbaruiAddonPopuler } from "./papan.js";
+import "./tiket-melayang.js";
 import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
 // ==============================================
 // TEMA TAMPILAN GLOBAL — terapkan tema tersimpan dari localStorage
