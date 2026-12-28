@@ -4707,5 +4707,17 @@
     "ukuran": "3.91 KB",
     "tanggal unggah": "28 Desember 2026",
     "description": "Trade Cycling membuat perdagangan antar penduduk desa jauh lebih mudah! Cukup berjongkok dan berinteraksi dengan penduduk desa untuk mengubah perdagangannya tanpa menghancurkan blok pekerjaannya. Teruslah berganti perdagangan sampai Anda menemukan perdagangan yang Anda inginkan.\n\nAddon ini dirancang untuk mengunci perdagangan penduduk desa setelah perdagangan pertama Anda berhasil, mencegah pengaturan ulang yang tidak disengaja."
+  },
+  "block_physics": {
+    "slug": "block_physics",
+    "nama file": "Block Physics",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-28-b90cdca7-2ed2-4b04-a6e9-0e99fde7961a.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Block.Physics.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "1.02 MB",
+    "tanggal unggah": "29 Desember 2026",
+    "description": "Hadirkan AKSI ke dunia Anda dengan ledakan yang lebih keren, jatuhnya item 3D, penebangan pohon & Staf Fisika yang gila!\n\n+ Ledakan Blok Fisik\n+ Penurunan Barang 3D\n+ Capitator Pohon Dinamis\n+ Staf Fisika yang Kuat\n+ Blokir Puing-puing Pemecah\n+ Efek Air & Asap yang Realistis\n+ Dilisensikan oleh Lighthouse Corp dan diterbitkan oleh BLOCKLAB Studios"
   }
 }
