@@ -4699,7 +4699,7 @@ body.modal-lapor-terbuka { overflow: hidden; }
 /* ===== Stempel & badge pada tombol unduh (halaman detail) ===== */
 .tombol-unduh { position: relative; }
 .stempel-unduh {
-  position: absolute; top: -9px; right: 12px;
+  position: absolute; top: 50%; transform: translateY(-50%); right: 10px;
   display: inline-flex; align-items: center; gap: 3px;
   padding: 2px 8px; border-radius: 999px;
   background: #1c1c22; border: 1px solid rgba(255,209,74,.55);
@@ -4715,3 +4715,5 @@ body.modal-lapor-terbuka { overflow: hidden; }
 .tombol-unduh.unduh-terkunci { border-style: dashed; filter: saturate(.72) brightness(.88); }
 .tombol-unduh.unduh-terkunci:hover { filter: saturate(.9) brightness(.95); }
 .tombol-unduh.unduh-bebas i.fa-download { color: #fff; }
+/* Beri ruang untuk stempel di sisi kanan dalam tombol. */
+.tombol-unduh.unduh-tiket, .tombol-unduh.unduh-terkunci, .tombol-unduh.unduh-bebas { padding-right: 74px; }
