@@ -4695,5 +4695,17 @@
     "ukuran": "4.30 MB",
     "tanggal unggah": "27 Desember 2026",
     "description": "Cara baru untuk menarik hasil tangkapan Anda - Joran pancing yang dapat ditingkatkan (4 level) - 17 jenis ikan baru - Sistem perdagangan khusus yang baru"
+  },
+  "trade_cycle": {
+    "slug": "trade_cycle",
+    "nama file": "TRADE CYCLE",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-28-a76ec054-e646-468b-b644-e3723eb695cb.png",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/TradeCycling_by_GxShake.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "3.91 KB",
+    "tanggal unggah": "28 Desember 2026",
+    "description": "Trade Cycling membuat perdagangan antar penduduk desa jauh lebih mudah! Cukup berjongkok dan berinteraksi dengan penduduk desa untuk mengubah perdagangannya tanpa menghancurkan blok pekerjaannya. Teruslah berganti perdagangan sampai Anda menemukan perdagangan yang Anda inginkan.\n\nAddon ini dirancang untuk mengunci perdagangan penduduk desa setelah perdagangan pertama Anda berhasil, mencegah pengaturan ulang yang tidak disengaja."
   }
 }
