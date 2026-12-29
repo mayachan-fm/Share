@@ -427,7 +427,7 @@ async function tampilkanDetail() {
                         <p class="kartu-tiket-teks">Selesaikan satu GATE untuk mendapat <strong>2 tiket</strong>, atau jadi <strong>Premium</strong> untuk unduh tanpa batas dan tanpa menunggu.</p>
                         <div class="kartu-tiket-aksi">
                             <button type="button" class="tombol-unduh" id="tiket-pakai-gate"><i class="fa fa-ticket"></i> Dapatkan tiket dengan GATE</button>
-                            <a class="tombol-tiket-premium" href="profil.html"><i class="fa fa-star"></i> Dapatkan Premium</a>
+                            <a class="tombol-tiket-premium" href="/toko-premium.html"><i class="fa fa-star"></i> Dapatkan Premium</a>
                         </div>
                     </section>`;
                 document.body.appendChild(kartu);

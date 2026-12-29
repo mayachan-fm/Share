@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Premium — MC Addon Share</title>
+<script>
+(function () {
+  try {
+    var id = localStorage.getItem('tema-mcaddon') || 'default';
+    var h = document.documentElement;
+    ['tema-default','tema-gelap','tema-nether','tema-end','tema-emerald','tema-gaming','tema-terang','tema-pixel','tema-banner','tema-neon','tema-emas','tema-natal'].forEach(function (c) { h.classList.remove(c); });
+    if (id && id !== 'default') h.classList.add('tema-' + id);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="premium-style.css">
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<style>
+body{padding:0}
+.toko-p{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.toko-p a{color:inherit}
+.daftar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0}
+.paket,.cara{border:1px solid rgba(128,128,128,.35);border-radius:18px;padding:18px;background:rgba(128,128,128,.08)}
+.paket{text-align:center}
+.paket.unggul{border:2px solid #f5b02e}
+.cap{font-size:12px;font-weight:700;background:#f5b02e;color:#1a1200;border-radius:99px;padding:3px 10px}
+.harga{font-size:28px;font-weight:800;margin:10px 0 14px}
+.beli{width:100%}
+.cara li{margin:6px 0 6px 18px}
+</style>
+</head>
+<body>
+<main class="toko-p">
+  <p><a href="/profil.html"><i class="fa fa-arrow-left"></i> Kembali</a></p>
+  <h1><i class="fa fa-star"></i> Toko Premium</h1>
+  <p>Unduh tanpa batas, tanpa menunggu.</p>
+  <section class="daftar">
+    <article class="paket">
+      <h2>1 Hari</h2>
+      <p class="harga">Rp1.000</p>
+      <button type="button" class="tombol-utama beli" data-paket="1 hari" data-harga="Rp1.000"><i class="fa fa-whatsapp"></i> Beli</button>
+    </article>
+    <article class="paket">
+      <h2>7 Hari</h2>
+      <p class="harga">Rp3.000</p>
+      <button type="button" class="tombol-utama beli" data-paket="7 hari" data-harga="Rp3.000"><i class="fa fa-whatsapp"></i> Beli</button>
+    </article>
+    <article class="paket unggul">
+      <span class="cap">Paling hemat</span><h2>1 Bulan</h2>
+      <p class="harga">Rp7.000</p>
+      <button type="button" class="tombol-utama beli" data-paket="1 bulan (30 hari)" data-harga="Rp7.000"><i class="fa fa-whatsapp"></i> Beli</button>
+    </article>
+  </section>
+  <p id="pesan-beli" role="status"></p>
+  <section class="cara">
+    <strong>Cara membeli</strong>
+    <ol>
+      <li>Pilih paket, lalu kirim pesanan lewat WhatsApp.</li>
+      <li>Bayar sesuai petunjuk di chat.</li>
+      <li>Kamu akan menerima token.</li>
+      <li>Login, lalu tukar token di menu <a href="/profil.html"><u>Profil</u></a>.</li>
+    </ol>
+  </section>
+</main>
+<script>
+// Isi dengan nomor WA kamu (contoh: '6281234567890') agar pesan pesanan terisi otomatis.
+const NOMOR_WA = '';
+const LINK_WA = 'https://wa.me/qr/5ZJ6GC5HYKKOH1';
+document.querySelectorAll('.beli').forEach(function (tombol) {
+  tombol.addEventListener('click', function () {
+    const teks = 'Halo, saya mau beli Premium ' + tombol.dataset.paket + ' (' + tombol.dataset.harga + ').';
+    if (NOMOR_WA) {
+      window.open('https://wa.me/' + NOMOR_WA + '?text=' + encodeURIComponent(teks), '_blank', 'noopener');
+      return;
+    }
+    const info = document.getElementById('pesan-beli');
+    info.textContent = 'Kirim pesan ini di WhatsApp: ' + teks;
+    if (navigator.clipboard) navigator.clipboard.writeText(teks).then(function () { info.textContent += ' (sudah disalin, tinggal tempel)'; }, function () {});
+    window.open(LINK_WA, '_blank', 'noopener');
+  });
+});
+</script>
+<script type="module" src="suara.js"></script>
+</body>
+</html>
