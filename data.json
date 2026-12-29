@@ -4719,5 +4719,17 @@
     "ukuran": "1.02 MB",
     "tanggal unggah": "29 Desember 2026",
     "description": "Hadirkan AKSI ke dunia Anda dengan ledakan yang lebih keren, jatuhnya item 3D, penebangan pohon & Staf Fisika yang gila!\n\n+ Ledakan Blok Fisik\n+ Penurunan Barang 3D\n+ Capitator Pohon Dinamis\n+ Staf Fisika yang Kuat\n+ Blokir Puing-puing Pemecah\n+ Efek Air & Asap yang Realistis\n+ Dilisensikan oleh Lighthouse Corp dan diterbitkan oleh BLOCKLAB Studios"
+  },
+  "trains": {
+    "slug": "trains",
+    "nama file": "Trains",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-29-29e68f8b-a71a-4855-950a-5678e5b6d005.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/TRAINS.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "11.69 MB",
+    "tanggal unggah": "29 Desember 2026",
+    "description": "Add-On ini menghadirkan kereta yang berfungsi nyata dan dunia kereta api yang lengkap!\n\n• Stasiun dan kereta api yang muncul di dunia Anda\n• Penduduk desa baru dan perekonomian perdagangan penuh\n• Gerobak yang membawa barang dan massa\n• Kontrol sederhana untuk kecepatan, rem dan kursi\n\nBangun rel khusus dan nikmati kesenangan tanpa"
   }
 }
