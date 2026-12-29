@@ -4755,5 +4755,17 @@
     "ukuran": "36.58 MB",
     "tanggal unggah": "29 Desember 2026",
     "description": "200+ Struktur Add-On menambahkan 200+ struktur khusus baru yang dihasilkan secara alami ke dunia Anda!\n\nDesa Baru, Ruang Bawah Tanah & Poros Tambang\nSenjata & Pernak-pernik Khusus\nStruktur Nether & Akhir Baru"
+  },
+  "hand_of_god": {
+    "slug": "hand_of_god",
+    "nama file": "Hand of God",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-29-f95203bc-5d67-486d-9428-08f4cd693405.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Hand_Of_God_v1_7_1_BLACKHOLE_LAG_FIX.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "3.3 MB",
+    "tanggal unggah": "29 Desember 2026",
+    "description": "Add-on ini menambahkan tepat 17 kekuatan berbeda untuk mensimulasikan menjadi dewa atau setengah dewa. Add-on ini juga memiliki sistem untuk mendeteksi bahasa game dan menggunakan bahasa tersebut (jika bahasa tidak didukung, bahasa Inggris akan digunakan). Nikmati pengalaman menyenangkan sendirian atau bersama teman-teman menggunakan 17 kekuatan tersebut; ada juga 6 kombo yang cukup ampuh, cobalah semuanya!"
   }
 }
