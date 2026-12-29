@@ -106,7 +106,18 @@
     "label": "Channel / Promo",
     "ikon": "fa-bullhorn",
     "warna": "#ff3b30",
-    "ditambahkan": 1797863202620,
+    "berakhir": null,
+    "ditambahkan": 1797863202620
+  },
+  {
+    "id": "ik_my9bel62tufb",
+    "nama": "MC Addon Share",
+    "deskripsi": "ayo login dan nikmati fitur yang ada, salah satunya fitur rank yang dimana jika level kalian cukup tinggi maka nama kalian akan dipajang dipapan pringkat. Dan beberapa fitur lainya yang bisa kalian coba.",
+    "link": "https://mc-share.vercel.app/profil",
+    "label": "Channel / Promo",
+    "ikon": "fa-bullhorn",
+    "warna": "#ff3b30",
+    "ditambahkan": 1798585561514,
     "berakhir": null
   }
 ]
