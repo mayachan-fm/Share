@@ -4767,5 +4767,17 @@
     "ukuran": "3.3 MB",
     "tanggal unggah": "29 Desember 2026",
     "description": "Add-on ini menambahkan tepat 17 kekuatan berbeda untuk mensimulasikan menjadi dewa atau setengah dewa. Add-on ini juga memiliki sistem untuk mendeteksi bahasa game dan menggunakan bahasa tersebut (jika bahasa tidak didukung, bahasa Inggris akan digunakan). Nikmati pengalaman menyenangkan sendirian atau bersama teman-teman menggunakan 17 kekuatan tersebut; ada juga 6 kombo yang cukup ampuh, cobalah semuanya!"
+  },
+  "music_player": {
+    "slug": "music_player",
+    "nama file": "Music Player",
+    "type file": "addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-29-5dded64b-52ee-4302-93fb-55ab104655b4.png",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Music-Player-v0.62.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "161 KB",
+    "tanggal unggah": "29 Desember 2026",
+    "description": "Pernah ingin memainkan lagu favoritmu di Minecraft? Dengarkan bersama teman-temanmu dengan addon ini! Addon ini memiliki lebih dari 5 juta lagu dan daftar yang terus diperbarui."
   }
 }
