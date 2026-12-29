@@ -4731,5 +4731,17 @@
     "ukuran": "11.69 MB",
     "tanggal unggah": "29 Desember 2026",
     "description": "Add-On ini menghadirkan kereta yang berfungsi nyata dan dunia kereta api yang lengkap!\n\n• Stasiun dan kereta api yang muncul di dunia Anda\n• Penduduk desa baru dan perekonomian perdagangan penuh\n• Gerobak yang membawa barang dan massa\n• Kontrol sederhana untuk kecepatan, rem dan kursi\n\nBangun rel khusus dan nikmati kesenangan tanpa"
+  },
+  "japanese_furniture": {
+    "slug": "japanese_furniture",
+    "nama file": "Japanese Furniture",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-29-17869bbe-a3b8-4fb5-bb6e-c9e8fe73ce7c.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Japanese.Furniture.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "37.3 MB",
+    "tanggal unggah": "29 Desember 2026",
+    "description": "Tambahkan furnitur Jepang tradisional dan modern ke dunia Anda dan ciptakan interior dan eksterior bertema Jepang yang menakjubkan.\n- Blok yang terhubung untuk bangunan yang mulus\n- Berbagai gaya & varian\n- Tekstur blok khusus"
   }
 }
