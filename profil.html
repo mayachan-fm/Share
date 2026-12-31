@@ -103,6 +103,7 @@
             <span>MC Addon Share</span>
         </a>
         <div class="header-aksi">
+            <button type="button" class="header-ikon" id="tombol-notif" aria-label="Notifikasi" aria-expanded="false" hidden><i class="fa fa-bell"></i><span id="notif-angka" hidden></span></button>
             <button type="button" class="header-ikon" id="tombol-suara" aria-label="Matikan suara klik" title="Suara klik: nyala"><i class="fa fa-volume-up" aria-hidden="true"></i></button>
         </div>
     </div>
@@ -864,6 +865,36 @@ document.addEventListener('submit', async (event) => {
   render();
   // Tema tersimpan tetap langsung diterapkan saat profil dibuka.
   terapkan(ambilTemaAktif());
+})();
+</script>
+<style>
+#tombol-notif{position:relative}
+#tombol-notif[hidden],#notif-angka[hidden]{display:none}
+#notif-angka{position:absolute;top:-4px;right:-4px;min-width:16px;padding:0 4px;border-radius:9px;background:#ff3b30;color:#fff;font:700 11px/16px sans-serif}
+.profil-notifikasi-box{display:none!important}
+body.notif-buka .profil-notifikasi-box{display:block!important;position:fixed;top:calc(68px + env(safe-area-inset-top,0px));right:10px;width:min(360px,calc(100vw - 20px));max-height:70vh;overflow-y:auto;margin:0;z-index:9500;background:var(--tema-kartu,#181a20);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+</style>
+<script>
+// Lonceng di header membuka panel notifikasi.
+(function () {
+  var tombol = document.getElementById('tombol-notif');
+  var dariBeranda = location.hash === '#notifikasi';
+  function atur(buka) { document.body.classList.toggle('notif-buka', buka); tombol.setAttribute('aria-expanded', buka); }
+  function segarkan() {
+    var kotak = document.querySelector('.profil-notifikasi-box');
+    var jumlah = kotak ? kotak.querySelectorAll('.profil-notifikasi-item.belum-dibaca').length : 0;
+    var angka = document.getElementById('notif-angka');
+    if (tombol.hidden !== !kotak) tombol.hidden = !kotak;
+    if (angka.hidden !== !jumlah) angka.hidden = !jumlah;
+    if (angka.textContent !== String(jumlah)) angka.textContent = jumlah;
+    if (kotak && dariBeranda) { dariBeranda = false; atur(true); }
+  }
+  new MutationObserver(segarkan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#tombol-notif')) atur(!document.body.classList.contains('notif-buka'));
+    else if (!e.target.closest('.profil-notifikasi-box')) atur(false);
+  }, true);
+  segarkan();
 })();
 </script>
 </body>
