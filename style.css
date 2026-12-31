@@ -4717,3 +4717,230 @@ body.modal-lapor-terbuka { overflow: hidden; }
 .tombol-unduh.unduh-bebas i.fa-download { color: #fff; }
 /* Beri ruang untuk stempel di sisi kanan dalam tombol. */
 .tombol-unduh.unduh-tiket, .tombol-unduh.unduh-terkunci, .tombol-unduh.unduh-bebas { padding-right: 74px; }
+
+
+/* ---------- Tema Tahun Baru ---------- */
+html.tema-tahunbaru{
+  --tema-aksen:#e04545; --tema-aksen2:#f07a7a; --tema-aksen-tek:#fff5f4;
+  --tema-bg:#0e2016; --tema-kartu:#173321; --tema-chip:#1e4029; --tema-input:#132a1c;
+  --tema-batas:rgba(126,204,148,.30); --tema-teks:#f2f8ef; --tema-redup:#a9c7ac;
+  --tema-header:rgba(9,23,16,.94); --tema-nav:rgba(11,28,19,.96); --tema-footer:rgba(7,18,12,.55);
+  --tema-glow:rgba(224,69,69,.30); --tema-glow-soft:rgba(224,69,69,.14); --tema-radius:18px;
+  --tema-shadow:0 12px 28px rgba(0,0,0,.38);
+  --tema-bg-grad:radial-gradient(720px 320px at 50% -60px,rgba(126,204,148,.16),transparent 70%);
+  --merahUtama:#e04545; --merahMuda:#f07a7a;
+}
+html.tema-tahunbaru body{
+  background-color:var(--tema-bg);
+  background-image:var(--tema-bg-grad);
+  background-attachment:fixed;
+  color:var(--tema-teks);
+}
+html.tema-tahunbaru .header-tetap{
+  background:var(--tema-header); border-bottom-color:var(--tema-batas);
+}
+html.tema-tahunbaru .logo-web{color:var(--tema-teks)}
+html.tema-tahunbaru .header-ikon{color:var(--tema-redup)}
+html.tema-tahunbaru .header-ikon:hover{
+  color:var(--tema-aksen); background:var(--tema-chip);
+}
+html.tema-tahunbaru .navigasi-bawah{
+  background:var(--tema-nav); border-top-color:var(--tema-batas);
+}
+html.tema-tahunbaru .nav-item{color:var(--tema-redup)}
+html.tema-tahunbaru .nav-item.aktif,
+html.tema-tahunbaru .nav-item:hover{color:var(--tema-aksen)}
+html.tema-tahunbaru .bagian-sambutan{
+  background:var(--tema-kartu); border-color:var(--tema-batas); border-radius:var(--tema-radius); box-shadow:var(--tema-shadow);
+}
+html.tema-tahunbaru .isi-sambutan h1{color:var(--tema-teks)}
+html.tema-tahunbaru .isi-sambutan h1 span{color:var(--tema-aksen);text-shadow:none}
+html.tema-tahunbaru .isi-sambutan p{color:var(--tema-redup)}
+html.tema-tahunbaru .judul-bagian{color:var(--tema-teks)}
+html.tema-tahunbaru .info-utama .container{
+  background:var(--tema-kartu); border-color:var(--tema-batas); box-shadow:var(--tema-shadow);
+}
+html.tema-tahunbaru .kotak-info i{color:var(--tema-aksen)}
+html.tema-tahunbaru .kotak-info span{color:var(--tema-teks)}
+html.tema-tahunbaru .kotak-info p{color:var(--tema-redup)}
+html.tema-tahunbaru .kotak-info + .kotak-info::before{background:var(--tema-batas)}
+html.tema-tahunbaru #kotak-cari{
+  background:var(--tema-input); border-color:var(--tema-batas); color:var(--tema-teks);
+}
+html.tema-tahunbaru #kotak-cari::placeholder{color:var(--tema-redup)}
+html.tema-tahunbaru #kotak-cari:focus{
+  border-color:var(--tema-aksen); box-shadow:0 0 0 3px var(--tema-glow-soft);
+}
+html.tema-tahunbaru .tombol-cari{
+  background:var(--tema-aksen); color:var(--tema-aksen-tek); box-shadow:0 8px 20px var(--tema-glow);
+}
+html.tema-tahunbaru .btn-kategori{
+  background:var(--tema-chip); border-color:var(--tema-batas); color:var(--tema-redup);
+}
+html.tema-tahunbaru .btn-kategori.aktif{
+  background:var(--tema-aksen); color:var(--tema-aksen-tek); box-shadow:0 7px 18px var(--tema-glow);
+}
+html.tema-tahunbaru .bagian-top-addon .filter-kontrol{
+  background:var(--tema-chip); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .bagian-top-addon .filter-kontrol span{color:var(--tema-redup)}
+html.tema-tahunbaru .bagian-top-addon .filter-kontrol select{color:var(--tema-teks)}
+html.tema-tahunbaru .bagian-top-addon .filter-kontrol select option{
+  background:var(--tema-kartu); color:var(--tema-teks);
+}
+html.tema-tahunbaru .kartu-addon,
+html.tema-tahunbaru .kartu-geser{
+  background:var(--tema-kartu); border-color:var(--tema-batas); border-radius:var(--tema-radius); box-shadow:var(--tema-shadow);
+}
+html.tema-tahunbaru .kartu-addon:hover,
+html.tema-tahunbaru .kartu-geser:hover{box-shadow:0 12px 26px var(--tema-glow)}
+html.tema-tahunbaru .kartu-isi h3,
+html.tema-tahunbaru .kartu-isi h4{color:var(--tema-teks)}
+html.tema-tahunbaru .garis-pembatas{background:var(--tema-batas)}
+html.tema-tahunbaru .tipe-file{
+  background:var(--tema-aksen); color:var(--tema-aksen-tek);
+}
+html.tema-tahunbaru .info-unduh{color:var(--tema-redup)}
+html.tema-tahunbaru .info-unduh i{color:var(--tema-aksen)}
+html.tema-tahunbaru .tombol-like,
+html.tema-tahunbaru .tombol-bagi{background:var(--tema-chip); color:var(--tema-redup)}
+html.tema-tahunbaru .tombol-like.sudah{
+  background:var(--tema-glow-soft); color:var(--tema-aksen);
+}
+html.tema-tahunbaru .tombol-like:hover,
+html.tema-tahunbaru .tombol-bagi:hover{background:var(--tema-aksen); color:var(--tema-aksen-tek)}
+html.tema-tahunbaru #wadah-top .tombol-lanjut-pilihan{
+  background:var(--tema-chip); border-color:var(--tema-batas); color:var(--tema-aksen);
+}
+html.tema-tahunbaru .kartu-detail{
+  background:var(--tema-kartu); border-color:var(--tema-batas); border-radius:var(--tema-radius);
+}
+html.tema-tahunbaru .detail-info{background:var(--tema-chip)}
+html.tema-tahunbaru .info-item span{color:var(--tema-aksen)}
+html.tema-tahunbaru .detail-deskripsi{color:var(--tema-redup)}
+html.tema-tahunbaru .detail-unduh{color:var(--tema-redup)}
+html.tema-tahunbaru .detail-unduh i{color:var(--tema-aksen)}
+html.tema-tahunbaru .tombol-unduh{
+  background:var(--tema-aksen); color:var(--tema-aksen-tek);
+}
+html.tema-tahunbaru .tombol-unduh:hover{background:var(--tema-aksen2)}
+html.tema-tahunbaru .tombol-bagi-detail{
+  background:var(--tema-chip); color:var(--tema-teks);
+}
+html.tema-tahunbaru .tombol-bagi-detail:hover{background:var(--tema-aksen)}
+html.tema-tahunbaru .tombol-kembali{color:var(--tema-aksen)}
+html.tema-tahunbaru .kartu-komentar{
+  background:var(--tema-kartu); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .judul-komentar{color:var(--tema-aksen)}
+html.tema-tahunbaru #input-komentar{
+  background:var(--tema-input); border-color:var(--tema-batas); color:var(--tema-teks);
+}
+html.tema-tahunbaru .isi-komentar{border-bottom-color:var(--tema-batas)}
+html.tema-tahunbaru .teks-komentar{color:var(--tema-teks)}
+html.tema-tahunbaru .waktu-komentar{color:var(--tema-redup)}
+html.tema-tahunbaru .profil-avatar{background:var(--tema-aksen)}
+html.tema-tahunbaru .profil-akun-login{
+  background:var(--tema-kartu); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .profil-nama{color:var(--tema-teks)}
+html.tema-tahunbaru .profil-subjudul,
+html.tema-tahunbaru .form-akun label{color:var(--tema-redup)}
+html.tema-tahunbaru .form-akun input{
+  background:var(--tema-input); border-color:var(--tema-batas); color:var(--tema-teks);
+}
+html.tema-tahunbaru .form-akun input:focus{border-color:var(--tema-aksen)}
+html.tema-tahunbaru .form-akun small{color:var(--tema-redup)}
+html.tema-tahunbaru .tombol-akun{background:var(--tema-aksen); color:var(--tema-aksen-tek)}
+html.tema-tahunbaru .tombol-sekunder{color:var(--tema-aksen)}
+html.tema-tahunbaru .tombol-logout{background:var(--tema-chip); color:var(--tema-teks)}
+html.tema-tahunbaru .login-card{background:var(--tema-kartu); border-color:var(--tema-batas)}
+html.tema-tahunbaru .login-card p{color:var(--tema-redup)}
+html.tema-tahunbaru .login-tutup{color:var(--tema-redup)}
+html.tema-tahunbaru .kartu-login-komentar{
+  background:var(--tema-chip); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .panel-card{
+  background:var(--tema-kartu); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .panel-card input,
+html.tema-tahunbaru .panel-card select,
+html.tema-tahunbaru .panel-card textarea{
+  background:var(--tema-input); color:var(--tema-teks); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .footer{
+  background:var(--tema-footer); border-top-color:var(--tema-batas); color:var(--tema-redup);
+}
+html.tema-tahunbaru .notifikasi{background:var(--tema-aksen); color:var(--tema-aksen-tek)}
+html.tema-tahunbaru .kontrol-paginasi .info-paginasi{color:var(--tema-redup)}
+html.tema-tahunbaru .tombol-paginasi{
+  background:var(--tema-chip); border-color:var(--tema-batas); color:var(--tema-teks);
+}
+html.tema-tahunbaru .tombol-paginasi:hover:not(:disabled){
+  border-color:var(--tema-aksen); color:var(--tema-aksen);
+}
+html.tema-tahunbaru .tombol-paginasi.aktif{
+  background:var(--tema-aksen); border-color:var(--tema-aksen); color:var(--tema-aksen-tek);
+}
+html.tema-tahunbaru .titik-paginasi{color:var(--tema-redup)}
+html.tema-tahunbaru .game-info{
+  background:var(--tema-kartu); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .form-laporan-addon select,
+html.tema-tahunbaru .form-laporan-addon textarea{
+  background:var(--tema-input); color:var(--tema-teks); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .laporan-owner-item{
+  background:var(--tema-chip); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru .tombol-unduh,
+html.tema-tahunbaru .btn-kategori.aktif{background:linear-gradient(135deg,#e04545,#b93232)}
+html.tema-tahunbaru .bagian-sambutan{border-color:rgba(126,204,148,.35)}
+html.tema-tahunbaru #wadah-addon .kartu-addon{
+  background:var(--tema-kartu); border-color:var(--tema-batas); border-radius:var(--tema-radius); box-shadow:var(--tema-shadow);
+}
+html.tema-tahunbaru #wadah-addon .kartu-addon:hover{
+  box-shadow:0 12px 26px var(--tema-glow);
+}
+html.tema-tahunbaru #wadah-addon .garis-pembatas{background:var(--tema-batas)}
+html.tema-tahunbaru #wadah-addon .tombol-like.sudah{
+  background:var(--tema-glow-soft); color:var(--tema-aksen);
+}
+html.tema-tahunbaru #wadah-top .kartu-geser{
+  background:var(--tema-kartu); border-color:var(--tema-batas);
+}
+html.tema-tahunbaru #wadah-addon .kartu-isi h3{color:var(--tema-teks)}
+html.tema-tahunbaru .gambar-wadah{background:var(--tema-chip)}
+html.tema-tahunbaru .detail-gambar{background:var(--tema-chip)}
+html.tema-tahunbaru .kartu-detail .detail-judul h2{color:var(--tema-teks)}
+html.tema-tahunbaru .kartu-komentar .teks-komentar{color:var(--tema-teks)}
+html.tema-tahunbaru .tombol-like-detail{
+    background: var(--tema-chip);
+    color: var(--tema-redup);
+}
+html.tema-tahunbaru .tombol-like-detail.sudah{
+    background: var(--tema-glow-soft);
+    color: var(--tema-aksen);
+}
+html.tema-tahunbaru .tombol-like-detail:hover{
+    background: var(--tema-aksen);
+    color: var(--tema-aksen-tek);
+}
+html.tema-tahunbaru{
+  --tema-bg:#0b1030;
+  --tema-kartu:#151c45;
+  --tema-chip:#1f2860;
+  --tema-teks:#f5f6ff;
+  --tema-redup:#a9b0d6;
+  --tema-aksen:#ffc83d;
+  --tema-aksen2:#e6a91f;
+  --tema-aksen-tek:#1a1200;
+  --tema-batas:rgba(140,155,255,.22);
+  --tema-glow:rgba(255,200,61,.3);
+  --tema-header:#0b1030;
+  --tema-nav:#0b1030;
+}
+html.tema-tahunbaru body{background:#0b1030}
+html.tema-tahunbaru .tombol-unduh,
+html.tema-tahunbaru .btn-kategori.aktif{background:linear-gradient(135deg,#ffd45e,#e6a91f);color:#1a1200}
+html.tema-tahunbaru{--tema-input:#111739;--tema-footer:rgba(6,9,28,.6);--tema-header:rgba(8,12,38,.94);--tema-nav:rgba(10,14,44,.96);--tema-glow-soft:rgba(255,200,61,.14);--tema-radius:18px;--tema-shadow:0 12px 28px rgba(0,0,0,.4);--tema-bg-grad:radial-gradient(720px 320px at 50% -60px,rgba(192,132,252,.22),transparent 70%);--merahUtama:#ffc83d;--merahMuda:#ffd97a}

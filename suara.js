@@ -1,3 +1,4 @@
+import './tahunbaru.js';
 import './natal.js';
 import './efek-premium.js';
 // ==============================================
