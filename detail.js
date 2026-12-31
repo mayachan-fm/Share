@@ -1,3 +1,4 @@
+import { fetchDenganAnimasi } from './animasi-unduh.js';
 // ==============================================
 // KONFIGURASI FIREBASE (Mcaddon Project)
 // ==============================================
@@ -333,7 +334,7 @@ async function tampilkanDetail() {
         async function tokenHeaderOptional() {
             if (!usuarioActual) return {};
             try {
-                const token = await usuarioActual.getIdToken(true);
+                const token = await usuarioActual.getIdToken();
                 return { Authorization: `Bearer ${token}` };
             } catch (_) {
                 return {};
@@ -341,7 +342,7 @@ async function tampilkanDetail() {
         }
         async function mulaiSesiDownload(opsi = {}) {
             const headers = { 'Content-Type': 'application/json', ...(await tokenHeaderOptional()) };
-            const response = await fetch('/api/download-gate', {
+            const response = await fetchDenganAnimasi('/api/download-gate', {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({ slug: idAddonSekarang, ...(opsi.isiTiket ? { isiTiket: true } : {}) })
@@ -356,11 +357,11 @@ async function tampilkanDetail() {
             if (!usuarioActual) throw new Error('Silakan login kembali untuk menggunakan akses Premium.');
             let idToken;
             try {
-                idToken = await usuarioActual.getIdToken(true);
+                idToken = await usuarioActual.getIdToken();
             } catch (error) {
                 throw new Error('Sesi login tidak dapat diverifikasi. Silakan login ulang.');
             }
-            const response = await fetch('/api/download-file', {
+            const response = await fetchDenganAnimasi('/api/download-file', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ slug, idToken }),
@@ -386,7 +387,7 @@ async function tampilkanDetail() {
                     throw new Error('Sesi login tidak dapat diverifikasi. Silakan login ulang.');
                 }
             }
-            const response = await fetch('/api/download-file', {
+            const response = await fetchDenganAnimasi('/api/download-file', {
                 method: 'POST',
                 headers,
                 body: JSON.stringify(body),
