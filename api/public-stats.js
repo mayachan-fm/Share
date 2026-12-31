@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
   try {
     getFirebaseAdmin();
     const [totalPengguna, topPemain] = await Promise.all([hitungTotalPengguna(), ambilTopPemain()]);
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=600');
     return res.status(200).json({ ok: true, totalPengguna, topPemain });
   } catch (error) {
     console.error('public-stats error:', error);

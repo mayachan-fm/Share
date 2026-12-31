@@ -155,7 +155,7 @@ module.exports = async (req, res) => {
     const uaCrawler = UA_CRAWLER.test(String(req.headers['user-agent'] || ''));
     if (mode === 'og' || (!mode && uaCrawler)) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=600');
       return res.status(200).send(renderOgHtml(req, data));
     }
     if (mode === 'sitemap') {
@@ -189,7 +189,7 @@ module.exports = async (req, res) => {
       delete safe['link download'];
       publicData[key] = safe;
     }
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
     return send(res, 200, publicData);
   } catch (error) {
     return send(res, Number(error.status) || 500, { ok: false, error: error.message || 'Gagal memuat katalog.' });
