@@ -4804,5 +4804,17 @@
     "ukuran": "2.53 MB",
     "tanggal unggah": "31 Desember 2026",
     "description": "Limb by Limb — Add-on Minecraft Bedrock\n\nHadirkan pemotongan anggota tubuh yang brutal dan taktis ke Minecraft Bedrock Edition. Limb by Limb mengubah pertempuran menjadi pengalaman bertahan hidup berisiko tinggi di mana pemain dan monster dapat kehilangan anggota tubuh satu per satu—lengkap dengan efek darah voxel, tulang yang terlihat, dan bagian tubuh yang terputus di tanah.\n\nFitur\n\nPemutusan Anggota Tubuh yang Ditargetkan: Lengan, kaki, dan telapak kaki dapat rusak dan terlepas selama pertarungan, alih-alih monster menghilang begitu saja setelah dikalahkan.\n\nBagian Tubuh yang Terputus: Anggota tubuh dan kaki yang terputus tetap berada di dunia sebagai sisa-sisa fisik yang berbentuk balok untuk menambah ketegangan dan alur cerita.\n\nVoxel Gore & Exposed Bone: Didesain agar sesuai dengan estetika kotak-kotak Minecraft dengan keterbacaan yang jelas dan dampak dramatis."
+  },
+  "angry_totem": {
+    "slug": "angry_totem",
+    "nama file": "Angry Totem (MCPE)",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-31-69ff8ec4-901c-4d73-9887-df1a43968090.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/AngryTotem-MCPE.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "1.26 MB",
+    "tanggal unggah": "1 Januari 2027",
+    "description": "TOTEM MARAH KEABADIAN (MCPE)\n\nSebuah Totem yang Tidak Hanya Menyelamatkan Hidupmu. Ia Juga Bisa Marah.\n\nApa yang terjadi ketika Totem Keabadian memutuskan untuk melawan balik?\n\nSaat kamu menerima kerusakan fatal ketika memegang Angry Totem, totem kecil yang lucu akan berubah menjadi penjaga emas raksasa yang melepaskan rangkaian balas dendam sinematik terhadap penyerangmu.\n\nFITUR\n\n- Perlindungan Kematian: Menyelamatkan Anda dari kerusakan fatal, sama seperti Totem Keabadian biasa.\n\n- Transformasi Sinematik: Saksikan totem kecil yang lucu berubah menjadi penjaga emas yang besar.\n\n- Adegan Serangan Unik: Berbagai rangkaian sinematik untuk pemain, golem besi, zombie, kerangka, creeper, dan monster lainnya.\n\n- Pertarungan Antar Pemain: Meliputi aksi menangkap pedang, menghancurkan, dan serangan kuat terhadap penyerang pemain.\n\n- Jurus Pamungkas Brutal: Cengkeraman, bantingan, dan efek pemotongan anggota tubuh khusus untuk setiap musuh.\n\n- Efek Kustom: Semprotan darah, kabut, cipratan tanah"
   }
 }
