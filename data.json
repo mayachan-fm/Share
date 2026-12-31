@@ -4792,5 +4792,17 @@
     "tanggal unggah": "30 Desember 2026",
     "description": "Minecraft adalah gim yang hebat, tetapi menjelajah selalu terasa agak membosankan bagi kami.\n\nTidak banyak bangunan atau ruang bawah tanah yang bisa Anda jelajahi, dan yang Anda temukan pun mulai terasa monoton.\n\nKami memutuskan untuk sedikit menambah keseruan dengan menambahkan ruang bawah tanah dan bangunan baru untuk Anda jelajahi.\n\nSaat ini, 25 ruang bawah tanah dan struktur baru telah ditambahkan ke add-on kami.\n\nSemuanya sesuai dengan tema abad pertengahan/fantasi dan dapat dipadukan dengan Add-On fantasi atau RPG lainnya.\n\nBeberapa struktur kami juga terlihat seperti versi yang ditingkatkan dari struktur standar atau varian dari struktur standar tersebut.\n\nBersiaplah untuk menemukan labirin besar di bawah pepohonan, kastil, menara, dan kuil-kuil yang terlupakan.\n\nKami harap Anda bersenang-senang!",
     "tanggal diperbarui": "30 Desember 2026"
+  },
+  "limb_by_limb_addon": {
+    "slug": "limb_by_limb_addon",
+    "nama file": "Limb by limb addon",
+    "type file": "addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2026-12-31-84b4bca2-6b97-49e4-9878-faab2561e110.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Limb_By_Limb_LagvaMC_v2.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "2.53 MB",
+    "tanggal unggah": "31 Desember 2026",
+    "description": "Limb by Limb — Add-on Minecraft Bedrock\n\nHadirkan pemotongan anggota tubuh yang brutal dan taktis ke Minecraft Bedrock Edition. Limb by Limb mengubah pertempuran menjadi pengalaman bertahan hidup berisiko tinggi di mana pemain dan monster dapat kehilangan anggota tubuh satu per satu—lengkap dengan efek darah voxel, tulang yang terlihat, dan bagian tubuh yang terputus di tanah.\n\nFitur\n\nPemutusan Anggota Tubuh yang Ditargetkan: Lengan, kaki, dan telapak kaki dapat rusak dan terlepas selama pertarungan, alih-alih monster menghilang begitu saja setelah dikalahkan.\n\nBagian Tubuh yang Terputus: Anggota tubuh dan kaki yang terputus tetap berada di dunia sebagai sisa-sisa fisik yang berbentuk balok untuk menambah ketegangan dan alur cerita.\n\nVoxel Gore & Exposed Bone: Didesain agar sesuai dengan estetika kotak-kotak Minecraft dengan keterbacaan yang jelas dan dampak dramatis."
   }
 }
