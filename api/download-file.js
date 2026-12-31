@@ -53,12 +53,17 @@ function premiumAktif(data, now) {
 
 async function isPrivilegedUser(database, uid) {
   if (!uid) return false;
-  const roleSnap = await database.ref(`roles/${uid}`).once('value');
+  const [roleSnap, premiumSnap] = await Promise.all([
+    database.ref(`roles/${uid}`).once('value'),
+    database.ref(`premium/${uid}`).once('value')
+  ]);
   const role = String(roleSnap.val() || 'user').toLowerCase();
   if (role === 'admin' || role === 'owner') return true;
-  const premiumSnap = await database.ref(`premium/${uid}`).once('value');
   return premiumAktif(premiumSnap.val(), Date.now());
 }
+
+let cacheKatalog = null;
+let cacheAt = 0;
 
 async function getCatalogDownloadUrl(slug) {
   const owner = 'mayachan-fm';
@@ -67,6 +72,8 @@ async function getCatalogDownloadUrl(slug) {
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error('GITHUB_TOKEN belum disetel di Vercel.');
 
+  let catalog = Date.now() - cacheAt < 60000 ? cacheKatalog : null;
+  if (!catalog) {
   const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data.json?ref=${encodeURIComponent(branch)}`, {
     headers: {
       Accept: 'application/vnd.github+json',
@@ -82,11 +89,13 @@ async function getCatalogDownloadUrl(slug) {
     throw new Error(`Katalog addon tidak dapat dibaca: ${reason}`);
   }
 
-  let catalog;
   try {
     catalog = JSON.parse(Buffer.from(current.content.replace(/\n/g, ''), 'base64').toString('utf8'));
   } catch (_) {
     throw new Error('Data katalog addon tidak valid.');
+  }
+    cacheKatalog = catalog;
+    cacheAt = Date.now();
   }
   const item = catalog && catalog[slug];
   const link = item && String(item['link download'] || '').trim();
@@ -145,8 +154,7 @@ module.exports = async (req, res) => {
       }
 
       const link = await getCatalogDownloadUrl(slug);
-      await catatDownload(database, slug);
-      await catatXpDownload(database, currentUid, slug);
+      await Promise.all([catatDownload(database, slug), catatXpDownload(database, currentUid, slug)]);
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ ok: true, url: link, privileged: true });
     }
@@ -186,8 +194,7 @@ module.exports = async (req, res) => {
         sisaTiket = pakai.sisa;
       }
 
-      await catatDownload(database, payload.slug);
-      await catatXpDownload(database, currentUid, payload.slug);
+      await Promise.all([catatDownload(database, payload.slug), catatXpDownload(database, currentUid, payload.slug)]);
       waitUntil(cleanupExpiredDownloadSessions(database).catch((error) => {
         console.error('download gate cleanup error:', error);
       }));
@@ -228,8 +235,7 @@ module.exports = async (req, res) => {
     const session = await consumeDownloadSession(database, gateToken, currentUid);
     const link = String(session.downloadUrl);
 
-    await catatDownload(database, session.slug);
-    await catatXpDownload(database, currentUid, session.slug);
+    await Promise.all([catatDownload(database, session.slug), catatXpDownload(database, currentUid, session.slug)]);
     waitUntil(cleanupExpiredDownloadSessions(database).catch((error) => {
       console.error('download gate cleanup error:', error);
     }));
