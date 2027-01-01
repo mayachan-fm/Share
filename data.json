@@ -4864,5 +4864,17 @@
     "ukuran": "58.2 MB",
     "tanggal unggah": "2 Januari 2027",
     "description": "Mod bintang jatuh untuk MCPE\n\nJangan menggunakan kembali atau memodifikasi add-on ini.\n\nAktifkan API beta agar mod ini berfungsi. \n\nShooting Star Mod menambahkan Stellar Remote , memungkinkan pemain untuk melepaskan serangan orbital yang dahsyat melalui adegan sinematik yang imersif. Mod ini saat ini memiliki dua kemampuan: Meteor Shower dan SS-21 , dengan kekuatan yang lebih merusak akan hadir dalam pembaruan mendatang. Sempurna untuk pemain yang menginginkan pertempuran sinematik dan dahsyat di Minecraft.\n \nMod Shooting Star menghadirkan kehancuran orbital yang dahsyat langsung ke dunia Anda! Gunakan Stellar Remote canggih untuk memanggil serangan angkasa dahsyat dari langit. Saksikan adegan sinematik sebelum setiap serangan saat energi besar menghujani target Anda."
+  },
+  "orbital_arsenal": {
+    "slug": "orbital_arsenal",
+    "nama file": "Orbital Arsenal",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2027-01-01-4c8ef121-190c-4378-b294-202f9b8d096d.png",
+    "link download": "https://github.com/mayachan-fm/File-addon-/releases/download/1.1.1/OrbitalArsenal_v16.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "11.5 MB",
+    "tanggal unggah": "2 Januari 2027",
+    "description": "Lakukan serangan orbital hanya dengan satu kendali jarak jauh. Tandai titik dengan kursor Anda, tekan tombol, dan saksikan adegan sinematik saat senjata di luar angkasa terbangun, mengisi daya, dan menembak target Anda.\n\n15 serangan , masing-masing dengan cutscene, desain suara, dan dampak yang mengubah dunia, dua alat orbital ( Orbital Drop dan Recon Drone ), sebuah Launch Console redstone , serta Shield Projector , Radar Station , dan Decoy Beacon untuk bertahan melawan serangan."
   }
 }
