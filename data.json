@@ -4840,5 +4840,17 @@
     "ukuran": "951.47 KB",
     "tanggal unggah": "1 Januari 2027",
     "description": "Hanya memerlukan satu alat penambangan, bukan paket utilitas besar? Kami menangkapmu! Beliung 3x3x3 tingkat lanjut membuat penambangan lebih cepat dan cerdas.\n- Penggalian 3x3x3 dengan highlight\n- Menghentikan aliran kerikil dan cairan yang jatuh\n- Penempatan obor otomatis\n- Pengaturan penjarahan\n- Sesuaikan blok yang terpengaruh, termasuk blok khusus!\n- Dilisensikan oleh Final Polish Games dan diterbitkan oleh BLOCKLAB Studios."
+  },
+  "turret_defence_shogun": {
+    "slug": "turret_defence_shogun",
+    "nama file": "Turret Defence Shogun",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2027-01-01-71e72b0f-db7c-4df7-a6f7-33d6d1292c48.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Turret.Defence.Shogun.mctemplate",
+    "versi mc": "1.26+",
+    "ukuran": "27.59 MB",
+    "tanggal unggah": "1 Januari 2027",
+    "description": "Turret Defense Shogun adalah peta bergenre menara pertahanan sejati untuk Minecraft. Arena yang sangat besar, dengan penempatan menara yang dikelola di peta mini untuk gameplay cepat dan skala epik.\n\n-Kota besar untuk dipertahankan dengan interior lengkap\n-Replayabilitas yang membuat ketagihan\n-Level, acara, dan jarahan yang diacak\n-Pemain tunggal dan multipemain\n-Sistem peta mini untuk mengelola pertahanan Anda"
   }
 }
