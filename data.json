@@ -4828,5 +4828,17 @@
     "ukuran": "23.39 MB",
     "tanggal unggah": "1 Januari 2027",
     "description": "Rasakan dunia baru dengan Luminous Dreams, paket Vibrant Visuals bergaya yang menyempurnakan tampilan ikonik game sambil mempertahankan pesona pengalaman vanilla.\n- Pencahayaan & Bayangan Dinamis\n- Sinar Dewa yang Menakjubkan dan Suasana yang Disempurnakan\n- Efek Air Reflektif\n- Blok & Entitas PBR Terperinci\nDan Banyak Lagi!"
+  },
+  "advanced_3x3x3_pickaxe": {
+    "slug": "advanced_3x3x3_pickaxe",
+    "nama file": "Advanced 3x3x3 Pickaxe",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2027-01-01-5ab896f6-3d62-4c79-81ba-38501ff7c95e.jpg",
+    "link download": "https://github.com/mayachan-fm/Share/releases/download/1.0.0/Advanced.3x3x3.Pickaxe.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "951.47 KB",
+    "tanggal unggah": "1 Januari 2027",
+    "description": "Hanya memerlukan satu alat penambangan, bukan paket utilitas besar? Kami menangkapmu! Beliung 3x3x3 tingkat lanjut membuat penambangan lebih cepat dan cerdas.\n- Penggalian 3x3x3 dengan highlight\n- Menghentikan aliran kerikil dan cairan yang jatuh\n- Penempatan obor otomatis\n- Pengaturan penjarahan\n- Sesuaikan blok yang terpengaruh, termasuk blok khusus!\n- Dilisensikan oleh Final Polish Games dan diterbitkan oleh BLOCKLAB Studios."
   }
 }
