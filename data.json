@@ -4876,5 +4876,17 @@
     "ukuran": "11.5 MB",
     "tanggal unggah": "2 Januari 2027",
     "description": "Lakukan serangan orbital hanya dengan satu kendali jarak jauh. Tandai titik dengan kursor Anda, tekan tombol, dan saksikan adegan sinematik saat senjata di luar angkasa terbangun, mengisi daya, dan menembak target Anda.\n\n15 serangan , masing-masing dengan cutscene, desain suara, dan dampak yang mengubah dunia, dua alat orbital ( Orbital Drop dan Recon Drone ), sebuah Launch Console redstone , serta Shield Projector , Radar Station , dan Decoy Beacon untuk bertahan melawan serangan."
+  },
+  "stand_on_the_letter_a_fun_challange": {
+    "slug": "stand_on_the_letter_a_fun_challange",
+    "nama file": "Stand On The Letter ! A Fun Challange",
+    "type file": "Addon",
+    "kategori": "addon",
+    "link gambar": "https://cdn.phototourl.com/member/2027-01-02-14fbc311-f544-45a7-ac3a-bd4611e79ef2.jpg",
+    "link download": "https://github.com/mayachan-fm/File-addon-/releases/download/1.1.1/StandOnTheLetter_MCBE.mcaddon",
+    "versi mc": "1.26+",
+    "ukuran": "32.7 KB",
+    "tanggal unggah": "2 Januari 2027",
+    "description": "BERPEGANG PADA HURUF: MCBE\n\nSetiap menit permainan akan mengambil huruf secara acak, dan Anda memiliki 10 detik untuk menemukan balok yang namanya dimulai dengan huruf tersebut dan berdiri di atasnya. Ketika waktu habis, tanah di sekitar Anda akan menghilang ke dalam kehampaan. Hanya balok yang dimulai dengan huruf tersebut yang tersisa. Memilih \"L\"? Lari menuju Balok Kayu Ek! Memilih \"C\"? Temukan batu bulat atau bijih batubara. Berdiri di balok yang salah? Nikmati jatuhnya.\n\nPorting mod Java \"StandOnTheLetter\" karya Paulem ke Bedrock, dibangun ulang dari awal untuk Minecraft Bedrock Edition."
   }
 }
